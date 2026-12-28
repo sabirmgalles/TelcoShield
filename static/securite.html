@@ -1,0 +1,3113 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TelcoShield-Predict — Edge Threat Platform</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 4 L88 17 L88 46 Q88 78 50 96 Q12 78 12 46 L12 17 Z' fill='%23161513'/%3E%3Cpath d='M50 9 L83 20.5 L83 46 Q83 74 50 90.5 Q17 74 17 46 L17 20.5 Z' fill='%23ffffff'/%3E%3Ccircle cx='50' cy='72' r='3.6' fill='%23d81324'/%3E%3Cpath d='M39 61 Q50 49 61 61' fill='none' stroke='%23d81324' stroke-width='4.2' stroke-linecap='round'/%3E%3Cpath d='M29.5 50 Q50 27 70.5 50' fill='none' stroke='%23d81324' stroke-width='4.2' stroke-linecap='round' opacity='0.72'/%3E%3Cpath d='M20 39 Q50 6 80 39' fill='none' stroke='%23d81324' stroke-width='4.2' stroke-linecap='round' opacity='0.42'/%3E%3C/svg%3E">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap');
+
+:root{
+  --white:#ffffff;
+  --paper:#f6f5f3;
+  --panel:#ffffff;
+  --ink:#161513;
+  --ink-soft:#6b6864;
+  --line:#e4e1db;
+  --red:#d81324;
+  --red-deep:#8c0a14;
+  --red-dim:#f6d9d9;
+  --amber:#c98a1a;
+  --green:#1c8a5a;
+  --shadow: 0 1px 0 rgba(22,21,19,.04);
+}
+*{box-sizing:border-box; margin:0; padding:0;}
+body{
+  background:var(--paper);
+  color:var(--ink);
+  font-family:'Inter',sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+.mono{font-family:'JetBrains Mono',monospace;}
+.disp{font-family:'Barlow Condensed',sans-serif; text-transform:uppercase; letter-spacing:.02em;}
+
+/* ===== Top bar ===== */
+.topbar{
+  display:flex; align-items:center; justify-content:space-between;
+  padding:14px 28px; background:var(--ink); color:var(--white);
+  border-bottom:3px solid var(--red);
+}
+.brand{display:flex; align-items:center; gap:12px;}
+.logo-mark{flex-shrink:0; display:block;}
+.brand-mark{
+  width:30px; height:30px; border:2px solid var(--red); border-radius:50%;
+  position:relative; flex-shrink:0;
+}
+.brand-mark::after{
+  content:""; position:absolute; inset:7px; background:var(--red); border-radius:50%;
+  animation:pulse-dot 2.2s ease-in-out infinite;
+}
+@keyframes pulse-dot{0%,100%{opacity:1} 50%{opacity:.35}}
+.brand-name{font-family:'Barlow Condensed',sans-serif; font-weight:800; font-size:22px; letter-spacing:.03em;}
+.brand-sub{font-size:10px; color:#a9a6a0; letter-spacing:.12em; margin-top:-2px;}
+.topbar-right{display:flex; align-items:center; gap:22px; font-size:12px; color:#c9c6c0;}
+.status-live{display:flex; align-items:center; gap:7px; color:var(--white);}
+.dot-live{width:7px;height:7px;border-radius:50%;background:#2ecc71; box-shadow:0 0 0 3px rgba(46,204,113,.2);}
+
+/* ===== Layout ===== */
+.shell{max-width:1360px; margin:0 auto; padding:26px 28px 60px;}
+.eyebrow{font-size:11px; letter-spacing:.14em; color:var(--ink-soft); font-weight:600; text-transform:uppercase;}
+.section-title{font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:26px; text-transform:uppercase; letter-spacing:.01em; margin-top:2px;}
+
+/* KPI strip */
+.kpis{display:grid; grid-template-columns:repeat(5,1fr); gap:1px; background:var(--line); border:1px solid var(--line); margin:24px 0 30px;}
+.kpi{background:var(--panel); padding:18px 20px;}
+.kpi-label{font-size:10.5px; letter-spacing:.1em; text-transform:uppercase; color:var(--ink-soft); font-weight:600;}
+.kpi-value{font-family:'Barlow Condensed',sans-serif; font-weight:800; font-size:36px; margin-top:4px; line-height:1;}
+.kpi-value.red{color:var(--red);}
+.kpi-delta{font-size:11px; color:var(--green); margin-top:6px; font-family:'JetBrains Mono',monospace;}
+
+/* Main grid */
+.grid-main{display:grid; grid-template-columns:1.15fr .85fr; gap:1px; background:var(--line); border:1px solid var(--line);}
+.panel{background:var(--panel); padding:22px;}
+.panel-head{display:flex; align-items:baseline; justify-content:space-between; margin-bottom:16px;}
+.panel-title{font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:19px; text-transform:uppercase;}
+.panel-note{font-size:11px; color:var(--ink-soft);}
+
+/* Radar topology */
+.radar-wrap{display:flex; justify-content:center; padding:6px 0 4px;}
+#radar{width:100%; max-width:460px; height:auto;}
+.node-label{font-family:'JetBrains Mono',monospace; font-size:9.5px; fill:var(--ink);}
+.legend{display:flex; gap:18px; justify-content:center; margin-top:10px; font-size:11px; color:var(--ink-soft);}
+.legend-item{display:flex; align-items:center; gap:6px;}
+.legend-dot{width:8px; height:8px; border-radius:50%;}
+
+/* Alerts feed */
+.alerts-list{max-height:430px; overflow-y:auto; border-top:1px solid var(--line);}
+.alert-row{
+  display:grid; grid-template-columns:64px 1fr auto; gap:10px; align-items:center;
+  padding:10px 4px; border-bottom:1px solid var(--line); cursor:pointer; transition:background .12s;
+}
+.alert-row:hover{background:var(--paper);}
+.alert-row.active{background:var(--red-dim);}
+.severity-bar{width:5px; height:30px; border-radius:2px; justify-self:start;}
+.alert-main{display:flex; flex-direction:column; gap:2px;}
+.alert-type{font-size:12.5px; font-weight:600;}
+.alert-meta{font-size:10.5px; color:var(--ink-soft); font-family:'JetBrains Mono',monospace;}
+.alert-score{font-family:'JetBrains Mono',monospace; font-weight:700; font-size:13px; color:var(--red);}
+.filter-row{display:flex; gap:6px; flex-wrap:wrap; margin-bottom:2px;}
+.chip{
+  font-size:10.5px; padding:5px 10px; border:1px solid var(--line); border-radius:20px;
+  cursor:pointer; color:var(--ink-soft); font-weight:600; letter-spacing:.02em; background:var(--white);
+}
+.chip.active{background:var(--ink); color:var(--white); border-color:var(--ink);}
+
+/* Secondary grid */
+.grid-sec{display:grid; grid-template-columns:1.3fr 1fr; gap:1px; background:var(--line); border:1px solid var(--line); border-top:none; margin-bottom:1px;}
+
+/* Traffic chart */
+#traffic-chart{width:100%; height:180px; display:block;}
+
+/* Model metrics */
+.model-tabs{display:flex; gap:6px; margin-bottom:14px;}
+.mtab{
+  flex:1; text-align:center; padding:8px 4px; border:1px solid var(--line); cursor:pointer;
+  font-size:11.5px; font-weight:600; color:var(--ink-soft);
+}
+.mtab.active{background:var(--red); color:var(--white); border-color:var(--red);}
+.metric-rows{display:grid; grid-template-columns:repeat(4,1fr); gap:1px; background:var(--line); border:1px solid var(--line); margin-bottom:16px;}
+.metric-cell{background:var(--white); padding:12px 10px; text-align:center;}
+.metric-cell .v{font-family:'JetBrains Mono',monospace; font-weight:700; font-size:19px;}
+.metric-cell .l{font-size:9.5px; color:var(--ink-soft); text-transform:uppercase; letter-spacing:.08em; margin-top:3px;}
+.cm-grid{display:grid; grid-template-columns:auto repeat(2,1fr); gap:1px; background:var(--line); border:1px solid var(--line); font-size:11px; margin-top:4px;}
+.cm-cell{background:var(--white); padding:9px 8px; text-align:center; font-family:'JetBrains Mono',monospace;}
+.cm-cell.head{background:var(--paper); font-family:'Inter',sans-serif; font-weight:600; font-size:10px; color:var(--ink-soft);}
+.cm-cell.hit{background:var(--red-dim); font-weight:700;}
+
+/* Feature importance */
+.feat-bar{display:grid; grid-template-columns:120px 1fr 46px; align-items:center; gap:10px; margin-bottom:9px;}
+.feat-name{font-size:11px; font-family:'JetBrains Mono',monospace; color:var(--ink-soft);}
+.feat-track{height:8px; background:var(--paper); border:1px solid var(--line);}
+.feat-fill{height:100%; background:var(--red);}
+.feat-val{font-size:11px; font-family:'JetBrains Mono',monospace; text-align:right;}
+
+/* Edge / federated strip */
+.fed-strip{display:grid; grid-template-columns:repeat(6,1fr); gap:1px; background:var(--line); border:1px solid var(--line); border-top:none;}
+.fed-node{background:var(--panel); padding:16px 14px;}
+.fed-node-name{font-family:'JetBrains Mono',monospace; font-size:11px; font-weight:700;}
+.fed-node-row{display:flex; justify-content:space-between; font-size:10.5px; color:var(--ink-soft); margin-top:8px;}
+.fed-node-row b{color:var(--ink); font-family:'JetBrains Mono',monospace;}
+.fed-bar-track{height:4px; background:var(--paper); margin-top:10px;}
+.fed-bar-fill{height:100%; background:var(--green);}
+
+.footer-note{font-size:11px; color:var(--ink-soft); margin-top:22px; line-height:1.6; max-width:820px;}
+.footer-note b{color:var(--ink);}
+
+@media(max-width:900px){
+  .grid-main, .grid-sec{grid-template-columns:1fr;}
+  .kpis{grid-template-columns:repeat(2,1fr);}
+  .fed-strip{grid-template-columns:repeat(2,1fr);}
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">
+    <svg class="logo-mark" width="34" height="34" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+      <path d="M50 4 L88 17 L88 46 Q88 78 50 96 Q12 78 12 46 L12 17 Z" fill="#ffffff"/>
+      <path d="M50 9 L83 20.5 L83 46 Q83 74 50 90.5 Q17 74 17 46 L17 20.5 Z" fill="#161513"/>
+      <circle cx="50" cy="72" r="3.6" fill="#d81324"/>
+      <path d="M39 61 Q50 49 61 61" fill="none" stroke="#d81324" stroke-width="4.2" stroke-linecap="round"/>
+      <path d="M29.5 50 Q50 27 70.5 50" fill="none" stroke="#d81324" stroke-width="4.2" stroke-linecap="round" opacity="0.72"/>
+      <path d="M20 39 Q50 6 80 39" fill="none" stroke="#d81324" stroke-width="4.2" stroke-linecap="round" opacity="0.42"/>
+    </svg>
+    <div>
+      <div class="brand-name">TelcoShield</div>
+      <div class="brand-sub">Edge Threat Intelligence Platform</div>
+    </div>
+  </div>
+  <div class="topbar-right">
+    <div class="status-live"><span class="dot-live"></span> Analyse en continu — Edge</div>
+    <div class="mono" id="clock">--:--:--</div>
+    <div>6 nœuds fédérés actifs</div>
+  </div>
+</div>
+
+<div class="shell">
+
+  <div class="eyebrow">Détection comportementale — Signalisation SBA & plan de données</div>
+  <div class="section-title">Vue d'ensemble du réseau</div>
+
+  <div class="kpis">
+    <div class="kpi">
+      <div class="kpi-label">Flux analysés (24h)</div>
+      <div class="kpi-value" id="k-total">—</div>
+      <div class="kpi-delta">core 5G + 6 stations Edge</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Anomalies détectées</div>
+      <div class="kpi-value red" id="k-attacks">—</div>
+      <div class="kpi-delta" id="k-attack-rate">—</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Précision (Ensemble)</div>
+      <div class="kpi-value" id="k-precision">—</div>
+      <div class="kpi-delta">Isolation Forest + Autoencoder</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">AUC modèle</div>
+      <div class="kpi-value" id="k-auc">—</div>
+      <div class="kpi-delta">sur trafic labellisé</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Latence de réaction</div>
+      <div class="kpi-value" id="k-latency">—</div>
+      <div class="kpi-delta">inférence in‑situ, sans cloud</div>
+    </div>
+  </div>
+
+  <div class="grid-main">
+    <div class="panel">
+      <div class="panel-head">
+        <div class="panel-title">Topologie Edge — radar de menaces</div>
+        <div class="panel-note">taille = charge · couleur = niveau d'anomalie</div>
+      </div>
+      <div class="radar-wrap"><svg id="radar" viewBox="0 0 460 460"></svg></div>
+      <div class="legend">
+        <div class="legend-item"><span class="legend-dot" style="background:#1c8a5a"></span>Nominal</div>
+        <div class="legend-item"><span class="legend-dot" style="background:#c98a1a"></span>Suspect</div>
+        <div class="legend-item"><span class="legend-dot" style="background:#d81324"></span>Critique</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <div class="panel-title">Fil d'alertes</div>
+        <div class="panel-note" id="alert-count">—</div>
+      </div>
+      <div class="filter-row" id="filters"></div>
+      <div class="alerts-list" id="alerts"></div>
+    </div>
+  </div>
+
+  <div class="grid-sec">
+    <div class="panel">
+      <div class="panel-head">
+        <div class="panel-title">Volume de trafic & score d'anomalie moyen — 24h</div>
+        <div class="panel-note">barres = flux/h · ligne = score moyen</div>
+      </div>
+      <svg id="traffic-chart" viewBox="0 0 700 180"></svg>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <div class="panel-title">Performance des modèles</div>
+      </div>
+      <div class="model-tabs" id="mtabs"></div>
+      <div class="metric-rows" id="mmetrics"></div>
+      <div class="panel-note" style="margin-bottom:6px;">Matrice de confusion</div>
+      <div class="cm-grid" id="cm"></div>
+    </div>
+  </div>
+
+  <div class="grid-sec" style="border-top:none;">
+    <div class="panel">
+      <div class="panel-head"><div class="panel-title">Importance des variables (Isolation Forest)</div></div>
+      <div id="features"></div>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><div class="panel-title">Types d'attaques détectés</div></div>
+      <div id="attack-types"></div>
+    </div>
+  </div>
+
+  <div class="eyebrow" style="margin-top:36px;">Réponse automatisée — Software Defined Networking</div>
+  <div class="section-title">Console de mitigation SDN</div>
+  <div class="panel-note" style="margin:6px 0 16px;">Mitigation instantanée au plus près de la source, sans interrompre le service pour les utilisateurs légitimes.</div>
+
+  <div class="kpis" id="sdn-kpis" style="grid-template-columns:repeat(4,1fr);"></div>
+
+  <div class="grid-main" style="grid-template-columns:1fr 1fr;">
+    <div class="panel">
+      <div class="panel-head">
+        <div class="panel-title">Playbook de réponse par type d'attaque</div>
+      </div>
+      <div id="playbook"></div>
+    </div>
+    <div class="panel">
+      <div class="panel-head">
+        <div class="panel-title" id="detail-title">Détail de l'incident</div>
+        <div class="panel-note">clique une alerte du fil ci‑dessus</div>
+      </div>
+      <div id="incident-detail">
+        <div style="padding:30px 6px; color:var(--ink-soft); font-size:12.5px; text-align:center;">
+          Sélectionne un incident dans le fil d'alertes pour voir l'action SDN appliquée.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="eyebrow" style="margin-top:36px;">Federated Learning — apprentissage collaboratif sans centralisation</div>
+  <div class="section-title" style="margin-bottom:6px;">Convergence FedAvg — 6 nœuds Edge</div>
+  <div class="panel-note" style="margin-bottom:16px;" id="fed-note">—</div>
+
+  <div class="grid-main" style="grid-template-columns:1.2fr .8fr;">
+    <div class="panel">
+      <div class="panel-head">
+        <div class="panel-title">Perte de reconstruction globale par round</div>
+        <div class="panel-note">agrégation pondérée des poids locaux — aucune donnée brute transmise</div>
+      </div>
+      <svg id="fed-chart" viewBox="0 0 620 200" style="width:100%; height:auto;"></svg>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><div class="panel-title">Contribution par nœud</div></div>
+      <div id="fed-nodes-detail"></div>
+    </div>
+  </div>
+
+  <div class="fed-strip" id="fedstrip"></div>
+
+  <div class="footer-note">
+    <b>Note méthodologique.</b> Les métriques ci‑dessus proviennent d'un pipeline réellement exécuté (Isolation Forest — scikit‑learn, Autoencoder et LSTM — implémentations numpy entraînées par rétropropagation) sur un jeu de données synthétique de 10 000 flux, dont les distributions statistiques (latences SBI/HTTP2, taux de signalisation N2, opérations PFCP/N4, cohérence géo IMSI↔gNB) sont calibrées sur les spécifications 3GPP TS 29.500/29.510 plutôt que mesurées sur un cœur de réseau opérateur réel. Pour un déploiement en production, ce pipeline se branche sur les probes SBI réelles (Nnrf, Namf, Nsmf) et sur les compteurs PFCP de l'UPF, avec agrégation fédérée par nœud Edge.
+  </div>
+
+  <div class="eyebrow" style="margin-top:40px;">Robustesse & benchmark</div>
+  <div class="section-title" style="margin-bottom:16px;">Modèles temporels, adversarial & comparatif</div>
+
+  <div class="grid-main" style="grid-template-columns:1fr 1fr;">
+    <div class="panel">
+      <div class="panel-head">
+        <div class="panel-title">LSTM — détection de patterns temporels</div>
+        <div class="panel-note">exfiltration lente, invisible flux par flux</div>
+      </div>
+      <div id="lstm-compare"></div>
+      <svg id="lstm-loss" viewBox="0 0 500 130" style="width:100%; height:auto; margin-top:10px;"></svg>
+    </div>
+    <div class="panel">
+      <div class="panel-head">
+        <div class="panel-title">Robustesse à l'évasion adversariale</div>
+        <div class="panel-note">perturbation des features les + discriminantes</div>
+      </div>
+      <svg id="evasion-chart" viewBox="0 0 500 160" style="width:100%; height:auto;"></svg>
+      <div class="panel-note" id="evasion-note" style="margin-top:8px;"></div>
+    </div>
+  </div>
+
+  <div class="grid-sec">
+    <div class="panel">
+      <div class="panel-head">
+        <div class="panel-title">ML vs IDS à signatures (baseline)</div>
+      </div>
+      <div id="baseline-compare"></div>
+    </div>
+    <div class="panel">
+      <div class="panel-head">
+        <div class="panel-title">Federated Learning sous attaque Byzantine</div>
+        <div class="panel-note">1 nœud compromis · scaling attack</div>
+      </div>
+      <svg id="byz-chart" viewBox="0 0 460 160" style="width:100%; height:auto;"></svg>
+      <div class="legend" style="margin-top:8px;">
+        <div class="legend-item"><span class="legend-dot" style="background:#8c8983"></span>FedAvg naïf</div>
+        <div class="legend-item"><span class="legend-dot" style="background:#c98a1a"></span>Krum</div>
+        <div class="legend-item"><span class="legend-dot" style="background:#1c8a5a"></span>Trimmed Mean</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid-sec" style="border-top:none;">
+    <div class="panel">
+      <div class="panel-head">
+        <div class="panel-title">Confidentialité différentielle — compromis utilité/vie privée</div>
+      </div>
+      <div id="dp-compare"></div>
+      <div class="panel-note" style="margin-top:8px;">Calibration simplifiée à but illustratif — pas de comptabilité formelle du budget ε multi-rounds.</div>
+    </div>
+    <div class="panel">
+      <div class="panel-head">
+        <div class="panel-title">Dérive du trafic (concept drift) — 7 jours</div>
+      </div>
+      <svg id="drift-chart" viewBox="0 0 460 160" style="width:100%; height:auto;"></svg>
+      <div class="panel-note" id="drift-note" style="margin-top:8px;"></div>
+    </div>
+  </div>
+
+  <div class="footer-note" style="margin-top:24px;">
+    <b>Ce qui reste hors périmètre de cette démo.</b> Aucun vrai dataset public (5G‑NIDD, CICIDS2017) n'a pu être téléchargé — cet environnement n'a pas d'accès réseau ; les données restent donc synthétiques mais calibrées 3GPP. Idem pour l'infrastructure réelle : pas de cœur 5G exécuté (free5GC/Open5GS), pas de contrôleur SDN réel (ONOS/OpenDaylight), pas d'émulateur réseau (Mininet) — les règles SDN affichées sont des spécifications, pas des exécutions sur un vrai plan de données. L'écran de connexion ci‑dessous est une maquette d'interface, pas un système d'authentification réel.
+  </div>
+
+</div>
+
+<!-- ===== Auth gate (maquette UI, pas de vraie authentification) ===== -->
+<div id="auth-gate" style="position:fixed; inset:0; background:var(--ink); display:flex; align-items:center; justify-content:center; z-index:999;">
+  <div style="background:var(--white); width:360px; max-width:90vw; padding:34px 30px; border-top:4px solid var(--red);">
+    <div class="brand" style="margin-bottom:22px;">
+      <svg class="logo-mark" width="34" height="34" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+        <path d="M50 4 L88 17 L88 46 Q88 78 50 96 Q12 78 12 46 L12 17 Z" fill="#161513"/>
+        <path d="M50 9 L83 20.5 L83 46 Q83 74 50 90.5 Q17 74 17 46 L17 20.5 Z" fill="#ffffff"/>
+        <circle cx="50" cy="72" r="3.6" fill="#d81324"/>
+        <path d="M39 61 Q50 49 61 61" fill="none" stroke="#d81324" stroke-width="4.2" stroke-linecap="round"/>
+        <path d="M29.5 50 Q50 27 70.5 50" fill="none" stroke="#d81324" stroke-width="4.2" stroke-linecap="round" opacity="0.72"/>
+        <path d="M20 39 Q50 6 80 39" fill="none" stroke="#d81324" stroke-width="4.2" stroke-linecap="round" opacity="0.42"/>
+      </svg>
+      <div>
+        <div class="brand-name" style="color:var(--ink);">TelcoShield</div>
+        <div class="brand-sub" style="color:var(--ink-soft);">Accès opérateur SOC</div>
+      </div>
+    </div>
+    <div style="font-size:11px; text-transform:uppercase; letter-spacing:.08em; color:var(--ink-soft); font-weight:600; margin-bottom:6px;">Identifiant</div>
+    <input id="auth-user" type="text" placeholder="analyste.soc" style="width:100%; padding:10px 12px; border:1px solid var(--line); font-family:'Inter'; font-size:13px; margin-bottom:14px;">
+    <div style="font-size:11px; text-transform:uppercase; letter-spacing:.08em; color:var(--ink-soft); font-weight:600; margin-bottom:6px;">Rôle</div>
+    <select id="auth-role" style="width:100%; padding:10px 12px; border:1px solid var(--line); font-family:'Inter'; font-size:13px; margin-bottom:18px;">
+      <option>Analyste SOC (lecture)</option>
+      <option>Ingénieur Edge (lecture/écriture playbooks)</option>
+      <option>Administrateur (accès complet)</option>
+    </select>
+    <button id="auth-btn" style="width:100%; padding:12px; background:var(--red); color:#fff; border:none; font-family:'Barlow Condensed'; font-weight:700; font-size:15px; letter-spacing:.04em; text-transform:uppercase; cursor:pointer;">Entrer sur la plateforme</button>
+    <div style="font-size:10.5px; color:var(--ink-soft); margin-top:14px; line-height:1.5;">Maquette d'interface — aucune authentification réelle n'est appliquée côté serveur dans cette démo.</div>
+  </div>
+</div>
+
+<script>
+document.getElementById('auth-btn').onclick = function(){
+  document.getElementById('auth-gate').style.display = 'none';
+};
+</script>
+
+<script id="data-json" type="application/json">
+{
+  "dataset_summary": {
+    "total_flows": 10000,
+    "normal_flows": 9000,
+    "attack_flows": 1000,
+    "attack_types": {
+      "signaling_storm": 250,
+      "asymmetric_ddos": 250,
+      "lateral_movement": 250,
+      "slow_exfiltration": 250
+    },
+    "nf_types": [
+      "AMF",
+      "SMF",
+      "UPF",
+      "NRF",
+      "UDM",
+      "AUSF",
+      "PCF",
+      "NEF"
+    ],
+    "edge_nodes": [
+      "gNB-Tunis-01",
+      "gNB-Tunis-04",
+      "gNB-Sfax-02",
+      "gNB-Sousse-01",
+      "UPF-Edge-Nord",
+      "UPF-Edge-Sud"
+    ]
+  },
+  "model_metrics": [
+    {
+      "model": "Isolation Forest",
+      "precision": 0.991,
+      "recall": 0.991,
+      "f1": 0.991,
+      "auc": 0.995,
+      "confusion_matrix": [
+        [
+          8991,
+          9
+        ],
+        [
+          9,
+          991
+        ]
+      ]
+    },
+    {
+      "model": "Autoencoder",
+      "precision": 0.6897,
+      "recall": 1.0,
+      "f1": 0.8163,
+      "auc": 0.975,
+      "confusion_matrix": [
+        [
+          8550,
+          450
+        ],
+        [
+          0,
+          1000
+        ]
+      ]
+    },
+    {
+      "model": "Ensemble (IF+AE)",
+      "precision": 0.991,
+      "recall": 0.991,
+      "f1": 0.991,
+      "auc": 0.995,
+      "confusion_matrix": [
+        [
+          8991,
+          9
+        ],
+        [
+          9,
+          991
+        ]
+      ]
+    },
+    {
+      "model": "IDS à signatures (baseline)",
+      "precision": 1.0,
+      "recall": 0.63,
+      "f1": 0.773,
+      "auc": 0.815,
+      "confusion_matrix": [
+        [
+          9000,
+          0
+        ],
+        [
+          370,
+          630
+        ]
+      ]
+    }
+  ],
+  "auc_continuous": {
+    "isolation_forest_auc_continuous": 1.0,
+    "autoencoder_auc_continuous": 0.9999,
+    "ensemble_auc_continuous": 1.0
+  },
+  "feature_importance": {
+    "geo_consistency": 0.00736,
+    "n2_signaling_rate": 0.00448,
+    "retransmit_ratio": 0.00353,
+    "dst_entropy": 0.00151,
+    "flow_duration_s": 0.00096,
+    "inter_arrival_ms": 0.00055,
+    "bytes_total": 0.00044,
+    "tls_handshake_ms": 0.00035,
+    "n4_session_ops": 0.00029,
+    "pkt_size_bytes": 7e-05
+  },
+  "hourly": [
+    {
+      "hour": 0,
+      "flows": 418,
+      "attacks_detected": 33,
+      "avg_anomaly_score": 0.08842215874120814
+    },
+    {
+      "hour": 1,
+      "flows": 421,
+      "attacks_detected": 35,
+      "avg_anomaly_score": 0.09143316454412151
+    },
+    {
+      "hour": 2,
+      "flows": 363,
+      "attacks_detected": 37,
+      "avg_anomaly_score": 0.09699886815008052
+    },
+    {
+      "hour": 3,
+      "flows": 475,
+      "attacks_detected": 55,
+      "avg_anomaly_score": 0.10056363392853829
+    },
+    {
+      "hour": 4,
+      "flows": 443,
+      "attacks_detected": 44,
+      "avg_anomaly_score": 0.09502913285620022
+    },
+    {
+      "hour": 5,
+      "flows": 384,
+      "attacks_detected": 36,
+      "avg_anomaly_score": 0.09527420769746824
+    },
+    {
+      "hour": 6,
+      "flows": 434,
+      "attacks_detected": 48,
+      "avg_anomaly_score": 0.09957038847621529
+    },
+    {
+      "hour": 7,
+      "flows": 419,
+      "attacks_detected": 33,
+      "avg_anomaly_score": 0.08939397696670767
+    },
+    {
+      "hour": 8,
+      "flows": 441,
+      "attacks_detected": 35,
+      "avg_anomaly_score": 0.08929408637123169
+    },
+    {
+      "hour": 9,
+      "flows": 420,
+      "attacks_detected": 39,
+      "avg_anomaly_score": 0.09284940138665675
+    },
+    {
+      "hour": 10,
+      "flows": 407,
+      "attacks_detected": 42,
+      "avg_anomaly_score": 0.09514083428914731
+    },
+    {
+      "hour": 11,
+      "flows": 413,
+      "attacks_detected": 39,
+      "avg_anomaly_score": 0.09531322173563483
+    },
+    {
+      "hour": 12,
+      "flows": 417,
+      "attacks_detected": 47,
+      "avg_anomaly_score": 0.09777106660170035
+    },
+    {
+      "hour": 13,
+      "flows": 443,
+      "attacks_detected": 44,
+      "avg_anomaly_score": 0.09897111487906697
+    },
+    {
+      "hour": 14,
+      "flows": 390,
+      "attacks_detected": 37,
+      "avg_anomaly_score": 0.09446942599680527
+    },
+    {
+      "hour": 15,
+      "flows": 425,
+      "attacks_detected": 35,
+      "avg_anomaly_score": 0.09328165886871788
+    },
+    {
+      "hour": 16,
+      "flows": 409,
+      "attacks_detected": 41,
+      "avg_anomaly_score": 0.09550527579196035
+    },
+    {
+      "hour": 17,
+      "flows": 384,
+      "attacks_detected": 44,
+      "avg_anomaly_score": 0.10021269456885241
+    },
+    {
+      "hour": 18,
+      "flows": 416,
+      "attacks_detected": 50,
+      "avg_anomaly_score": 0.10431311640438548
+    },
+    {
+      "hour": 19,
+      "flows": 397,
+      "attacks_detected": 41,
+      "avg_anomaly_score": 0.09836505825155711
+    },
+    {
+      "hour": 20,
+      "flows": 440,
+      "attacks_detected": 46,
+      "avg_anomaly_score": 0.0969105604300043
+    },
+    {
+      "hour": 21,
+      "flows": 400,
+      "attacks_detected": 41,
+      "avg_anomaly_score": 0.09747980096688691
+    },
+    {
+      "hour": 22,
+      "flows": 426,
+      "attacks_detected": 51,
+      "avg_anomaly_score": 0.10358340441831813
+    },
+    {
+      "hour": 23,
+      "flows": 415,
+      "attacks_detected": 47,
+      "avg_anomaly_score": 0.09725684844550454
+    }
+  ],
+  "top_incidents": [
+    {
+      "attack_type": "asymmetric_ddos",
+      "nf_source": "PCF",
+      "edge_node": "UPF-Edge-Nord",
+      "ensemble_score": 0.9766,
+      "bytes_total": 930352.5,
+      "flow_duration_s": 0.27,
+      "dst_entropy": 0.332,
+      "geo_consistency": 0.93,
+      "label": 1,
+      "mitigation_action": "Blackholing ciblé + reroutage N4 vers UPF de secours",
+      "sdn_rule": "OpenFlow: drop(src_flow) + install alt-path(UPF-backup)",
+      "target_plane": "Plan de données (N4/N3)",
+      "isolation_note": "UPF principal désengorgé, bascule transparente pour les sessions saines",
+      "response_ms": 90.0,
+      "legit_traffic_preserved_pct": 92.6,
+      "local_explanation": {
+        "bytes_total": 0.0706,
+        "n4_session_ops": 0.0643,
+        "retransmit_ratio": 0.033
+      }
+    },
+    {
+      "attack_type": "asymmetric_ddos",
+      "nf_source": "NRF",
+      "edge_node": "UPF-Edge-Sud",
+      "ensemble_score": 0.8927,
+      "bytes_total": 865366.3,
+      "flow_duration_s": 4.98,
+      "dst_entropy": 0.214,
+      "geo_consistency": 0.932,
+      "label": 1,
+      "mitigation_action": "Blackholing ciblé + reroutage N4 vers UPF de secours",
+      "sdn_rule": "OpenFlow: drop(src_flow) + install alt-path(UPF-backup)",
+      "target_plane": "Plan de données (N4/N3)",
+      "isolation_note": "UPF principal désengorgé, bascule transparente pour les sessions saines",
+      "response_ms": 90.5,
+      "legit_traffic_preserved_pct": 91.8,
+      "local_explanation": {
+        "bytes_total": 0.0689,
+        "n4_session_ops": 0.0549,
+        "retransmit_ratio": 0.0306
+      }
+    },
+    {
+      "attack_type": "slow_exfiltration",
+      "nf_source": "UPF",
+      "edge_node": "gNB-Sousse-01",
+      "ensemble_score": 0.7065,
+      "bytes_total": 2323.6,
+      "flow_duration_s": 239.99,
+      "dst_entropy": 0.846,
+      "geo_consistency": 0.628,
+      "label": 1,
+      "mitigation_action": "Limitation de bande passante sortante + alerte SOC niveau 2",
+      "sdn_rule": "OpenFlow: meter_band(dst_entropy>0.8) = 64kbps",
+      "target_plane": "Plan de données (N6 - sortie data network)",
+      "isolation_note": "Flux bridé, session maintenue pour investigation",
+      "response_ms": 397.2,
+      "legit_traffic_preserved_pct": 99.9,
+      "local_explanation": {
+        "flow_duration_s": 0.0895,
+        "inter_arrival_ms": 0.0515,
+        "dst_entropy": 0.029
+      }
+    },
+    {
+      "attack_type": "asymmetric_ddos",
+      "nf_source": "PCF",
+      "edge_node": "gNB-Tunis-04",
+      "ensemble_score": 0.6866,
+      "bytes_total": 520912.7,
+      "flow_duration_s": 8.35,
+      "dst_entropy": 0.269,
+      "geo_consistency": 0.933,
+      "label": 1,
+      "mitigation_action": "Blackholing ciblé + reroutage N4 vers UPF de secours",
+      "sdn_rule": "OpenFlow: drop(src_flow) + install alt-path(UPF-backup)",
+      "target_plane": "Plan de données (N4/N3)",
+      "isolation_note": "UPF principal désengorgé, bascule transparente pour les sessions saines",
+      "response_ms": 99.2,
+      "legit_traffic_preserved_pct": 90.4,
+      "local_explanation": {
+        "bytes_total": 0.0581,
+        "retransmit_ratio": 0.043,
+        "n4_session_ops": 0.0347
+      }
+    },
+    {
+      "attack_type": "slow_exfiltration",
+      "nf_source": "UPF",
+      "edge_node": "gNB-Tunis-04",
+      "ensemble_score": 0.6733,
+      "bytes_total": 1936.6,
+      "flow_duration_s": 220.49,
+      "dst_entropy": 0.837,
+      "geo_consistency": 0.738,
+      "label": 1,
+      "mitigation_action": "Limitation de bande passante sortante + alerte SOC niveau 2",
+      "sdn_rule": "OpenFlow: meter_band(dst_entropy>0.8) = 64kbps",
+      "target_plane": "Plan de données (N6 - sortie data network)",
+      "isolation_note": "Flux bridé, session maintenue pour investigation",
+      "response_ms": 400.9,
+      "legit_traffic_preserved_pct": 96.6,
+      "local_explanation": {
+        "flow_duration_s": 0.0848,
+        "inter_arrival_ms": 0.06,
+        "dst_entropy": 0.0248
+      }
+    },
+    {
+      "attack_type": "slow_exfiltration",
+      "nf_source": "NEF",
+      "edge_node": "gNB-Tunis-01",
+      "ensemble_score": 0.6661,
+      "bytes_total": 1217.4,
+      "flow_duration_s": 251.37,
+      "dst_entropy": 0.817,
+      "geo_consistency": 0.724,
+      "label": 1,
+      "mitigation_action": "Limitation de bande passante sortante + alerte SOC niveau 2",
+      "sdn_rule": "OpenFlow: meter_band(dst_entropy>0.8) = 64kbps",
+      "target_plane": "Plan de données (N6 - sortie data network)",
+      "isolation_note": "Flux bridé, session maintenue pour investigation",
+      "response_ms": 406.8,
+      "legit_traffic_preserved_pct": 97.8,
+      "local_explanation": {
+        "flow_duration_s": 0.1008,
+        "inter_arrival_ms": 0.0424,
+        "dst_entropy": 0.034
+      }
+    },
+    {
+      "attack_type": "asymmetric_ddos",
+      "nf_source": "NRF",
+      "edge_node": "gNB-Sfax-02",
+      "ensemble_score": 0.6625,
+      "bytes_total": 404933.1,
+      "flow_duration_s": 0.32,
+      "dst_entropy": 0.272,
+      "geo_consistency": 0.985,
+      "label": 1,
+      "mitigation_action": "Blackholing ciblé + reroutage N4 vers UPF de secours",
+      "sdn_rule": "OpenFlow: drop(src_flow) + install alt-path(UPF-backup)",
+      "target_plane": "Plan de données (N4/N3)",
+      "isolation_note": "UPF principal désengorgé, bascule transparente pour les sessions saines",
+      "response_ms": 99.9,
+      "legit_traffic_preserved_pct": 89.9,
+      "local_explanation": {
+        "bytes_total": 0.0611,
+        "n4_session_ops": 0.0591,
+        "retransmit_ratio": 0.0443
+      }
+    },
+    {
+      "attack_type": "asymmetric_ddos",
+      "nf_source": "AUSF",
+      "edge_node": "UPF-Edge-Sud",
+      "ensemble_score": 0.6486,
+      "bytes_total": 424135.1,
+      "flow_duration_s": 5.99,
+      "dst_entropy": 0.376,
+      "geo_consistency": 0.927,
+      "label": 1,
+      "mitigation_action": "Blackholing ciblé + reroutage N4 vers UPF de secours",
+      "sdn_rule": "OpenFlow: drop(src_flow) + install alt-path(UPF-backup)",
+      "target_plane": "Plan de données (N4/N3)",
+      "isolation_note": "UPF principal désengorgé, bascule transparente pour les sessions saines",
+      "response_ms": 85.0,
+      "legit_traffic_preserved_pct": 90.9,
+      "local_explanation": {
+        "bytes_total": 0.0633,
+        "retransmit_ratio": 0.0509,
+        "n4_session_ops": 0.049
+      }
+    },
+    {
+      "attack_type": "asymmetric_ddos",
+      "nf_source": "UDM",
+      "edge_node": "UPF-Edge-Nord",
+      "ensemble_score": 0.6454,
+      "bytes_total": 433500.5,
+      "flow_duration_s": 9.73,
+      "dst_entropy": 0.423,
+      "geo_consistency": 0.942,
+      "label": 1,
+      "mitigation_action": "Blackholing ciblé + reroutage N4 vers UPF de secours",
+      "sdn_rule": "OpenFlow: drop(src_flow) + install alt-path(UPF-backup)",
+      "target_plane": "Plan de données (N4/N3)",
+      "isolation_note": "UPF principal désengorgé, bascule transparente pour les sessions saines",
+      "response_ms": 77.3,
+      "legit_traffic_preserved_pct": 89.7,
+      "local_explanation": {
+        "bytes_total": 0.0624,
+        "retransmit_ratio": 0.0456,
+        "n4_session_ops": 0.0299
+      }
+    },
+    {
+      "attack_type": "asymmetric_ddos",
+      "nf_source": "UPF",
+      "edge_node": "gNB-Sousse-01",
+      "ensemble_score": 0.6179,
+      "bytes_total": 319232.7,
+      "flow_duration_s": 2.38,
+      "dst_entropy": 0.223,
+      "geo_consistency": 0.956,
+      "label": 1,
+      "mitigation_action": "Blackholing ciblé + reroutage N4 vers UPF de secours",
+      "sdn_rule": "OpenFlow: drop(src_flow) + install alt-path(UPF-backup)",
+      "target_plane": "Plan de données (N4/N3)",
+      "isolation_note": "UPF principal désengorgé, bascule transparente pour les sessions saines",
+      "response_ms": 72.9,
+      "legit_traffic_preserved_pct": 90.7,
+      "local_explanation": {
+        "bytes_total": 0.0621,
+        "n4_session_ops": 0.0456,
+        "retransmit_ratio": 0.0354
+      }
+    },
+    {
+      "attack_type": "asymmetric_ddos",
+      "nf_source": "NRF",
+      "edge_node": "UPF-Edge-Nord",
+      "ensemble_score": 0.6129,
+      "bytes_total": 343019.9,
+      "flow_duration_s": 0.69,
+      "dst_entropy": 0.477,
+      "geo_consistency": 0.924,
+      "label": 1,
+      "mitigation_action": "Blackholing ciblé + reroutage N4 vers UPF de secours",
+      "sdn_rule": "OpenFlow: drop(src_flow) + install alt-path(UPF-backup)",
+      "target_plane": "Plan de données (N4/N3)",
+      "isolation_note": "UPF principal désengorgé, bascule transparente pour les sessions saines",
+      "response_ms": 68.4,
+      "legit_traffic_preserved_pct": 90.2,
+      "local_explanation": {
+        "bytes_total": 0.0593,
+        "retransmit_ratio": 0.0467,
+        "n4_session_ops": 0.0363
+      }
+    },
+    {
+      "attack_type": "asymmetric_ddos",
+      "nf_source": "UPF",
+      "edge_node": "UPF-Edge-Nord",
+      "ensemble_score": 0.6128,
+      "bytes_total": 354907.1,
+      "flow_duration_s": 3.92,
+      "dst_entropy": 0.318,
+      "geo_consistency": 0.932,
+      "label": 1,
+      "mitigation_action": "Blackholing ciblé + reroutage N4 vers UPF de secours",
+      "sdn_rule": "OpenFlow: drop(src_flow) + install alt-path(UPF-backup)",
+      "target_plane": "Plan de données (N4/N3)",
+      "isolation_note": "UPF principal désengorgé, bascule transparente pour les sessions saines",
+      "response_ms": 90.8,
+      "legit_traffic_preserved_pct": 90.8,
+      "local_explanation": {
+        "bytes_total": 0.07,
+        "n4_session_ops": 0.042,
+        "retransmit_ratio": 0.0407
+      }
+    },
+    {
+      "attack_type": "slow_exfiltration",
+      "nf_source": "NRF",
+      "edge_node": "UPF-Edge-Nord",
+      "ensemble_score": 0.6031,
+      "bytes_total": 1051.0,
+      "flow_duration_s": 148.34,
+      "dst_entropy": 0.868,
+      "geo_consistency": 0.822,
+      "label": 1,
+      "mitigation_action": "Limitation de bande passante sortante + alerte SOC niveau 2",
+      "sdn_rule": "OpenFlow: meter_band(dst_entropy>0.8) = 64kbps",
+      "target_plane": "Plan de données (N6 - sortie data network)",
+      "isolation_note": "Flux bridé, session maintenue pour investigation",
+      "response_ms": 395.6,
+      "legit_traffic_preserved_pct": 98.3,
+      "local_explanation": {
+        "flow_duration_s": 0.0905,
+        "inter_arrival_ms": 0.0681,
+        "dst_entropy": 0.0325
+      }
+    },
+    {
+      "attack_type": "asymmetric_ddos",
+      "nf_source": "SMF",
+      "edge_node": "gNB-Tunis-04",
+      "ensemble_score": 0.5986,
+      "bytes_total": 247265.6,
+      "flow_duration_s": 5.04,
+      "dst_entropy": 0.381,
+      "geo_consistency": 0.916,
+      "label": 1,
+      "mitigation_action": "Blackholing ciblé + reroutage N4 vers UPF de secours",
+      "sdn_rule": "OpenFlow: drop(src_flow) + install alt-path(UPF-backup)",
+      "target_plane": "Plan de données (N4/N3)",
+      "isolation_note": "UPF principal désengorgé, bascule transparente pour les sessions saines",
+      "response_ms": 91.4,
+      "legit_traffic_preserved_pct": 91.5,
+      "local_explanation": {
+        "bytes_total": 0.0525,
+        "retransmit_ratio": 0.0521,
+        "n4_session_ops": 0.0444
+      }
+    },
+    {
+      "attack_type": "asymmetric_ddos",
+      "nf_source": "UPF",
+      "edge_node": "gNB-Tunis-01",
+      "ensemble_score": 0.5947,
+      "bytes_total": 413071.6,
+      "flow_duration_s": 13.53,
+      "dst_entropy": 0.376,
+      "geo_consistency": 0.948,
+      "label": 1,
+      "mitigation_action": "Blackholing ciblé + reroutage N4 vers UPF de secours",
+      "sdn_rule": "OpenFlow: drop(src_flow) + install alt-path(UPF-backup)",
+      "target_plane": "Plan de données (N4/N3)",
+      "isolation_note": "UPF principal désengorgé, bascule transparente pour les sessions saines",
+      "response_ms": 93.6,
+      "legit_traffic_preserved_pct": 89.5,
+      "local_explanation": {
+        "bytes_total": 0.0632,
+        "n4_session_ops": 0.0356,
+        "retransmit_ratio": 0.0312
+      }
+    },
+    {
+      "attack_type": "asymmetric_ddos",
+      "nf_source": "SMF",
+      "edge_node": "gNB-Tunis-04",
+      "ensemble_score": 0.5944,
+      "bytes_total": 280888.9,
+      "flow_duration_s": 1.95,
+      "dst_entropy": 0.378,
+      "geo_consistency": 0.935,
+      "label": 1,
+      "mitigation_action": "Blackholing ciblé + reroutage N4 vers UPF de secours",
+      "sdn_rule": "OpenFlow: drop(src_flow) + install alt-path(UPF-backup)",
+      "target_plane": "Plan de données (N4/N3)",
+      "isolation_note": "UPF principal désengorgé, bascule transparente pour les sessions saines",
+      "response_ms": 81.6,
+      "legit_traffic_preserved_pct": 93.5,
+      "local_explanation": {
+        "bytes_total": 0.0647,
+        "n4_session_ops": 0.0563,
+        "retransmit_ratio": 0.0435
+      }
+    },
+    {
+      "attack_type": "asymmetric_ddos",
+      "nf_source": "AMF",
+      "edge_node": "gNB-Sfax-02",
+      "ensemble_score": 0.5896,
+      "bytes_total": 260569.2,
+      "flow_duration_s": 1.07,
+      "dst_entropy": 0.223,
+      "geo_consistency": 0.943,
+      "label": 1,
+      "mitigation_action": "Blackholing ciblé + reroutage N4 vers UPF de secours",
+      "sdn_rule": "OpenFlow: drop(src_flow) + install alt-path(UPF-backup)",
+      "target_plane": "Plan de données (N4/N3)",
+      "isolation_note": "UPF principal désengorgé, bascule transparente pour les sessions saines",
+      "response_ms": 81.5,
+      "legit_traffic_preserved_pct": 91.8,
+      "local_explanation": {
+        "bytes_total": 0.0573,
+        "n4_session_ops": 0.0485,
+        "retransmit_ratio": 0.0324
+      }
+    },
+    {
+      "attack_type": "asymmetric_ddos",
+      "nf_source": "NRF",
+      "edge_node": "gNB-Tunis-01",
+      "ensemble_score": 0.5884,
+      "bytes_total": 233843.2,
+      "flow_duration_s": 0.7,
+      "dst_entropy": 0.236,
+      "geo_consistency": 1.0,
+      "label": 1,
+      "mitigation_action": "Blackholing ciblé + reroutage N4 vers UPF de secours",
+      "sdn_rule": "OpenFlow: drop(src_flow) + install alt-path(UPF-backup)",
+      "target_plane": "Plan de données (N4/N3)",
+      "isolation_note": "UPF principal désengorgé, bascule transparente pour les sessions saines",
+      "response_ms": 81.5,
+      "legit_traffic_preserved_pct": 93.0,
+      "local_explanation": {
+        "bytes_total": 0.06,
+        "n4_session_ops": 0.0493,
+        "retransmit_ratio": 0.0411
+      }
+    },
+    {
+      "attack_type": "asymmetric_ddos",
+      "nf_source": "NRF",
+      "edge_node": "gNB-Sfax-02",
+      "ensemble_score": 0.5874,
+      "bytes_total": 220871.2,
+      "flow_duration_s": 9.05,
+      "dst_entropy": 0.409,
+      "geo_consistency": 0.927,
+      "label": 1,
+      "mitigation_action": "Blackholing ciblé + reroutage N4 vers UPF de secours",
+      "sdn_rule": "OpenFlow: drop(src_flow) + install alt-path(UPF-backup)",
+      "target_plane": "Plan de données (N4/N3)",
+      "isolation_note": "UPF principal désengorgé, bascule transparente pour les sessions saines",
+      "response_ms": 113.1,
+      "legit_traffic_preserved_pct": 93.6,
+      "local_explanation": {
+        "bytes_total": 0.0478,
+        "n4_session_ops": 0.0435,
+        "retransmit_ratio": 0.04
+      }
+    },
+    {
+      "attack_type": "asymmetric_ddos",
+      "nf_source": "NRF",
+      "edge_node": "gNB-Sousse-01",
+      "ensemble_score": 0.5841,
+      "bytes_total": 228254.9,
+      "flow_duration_s": 7.06,
+      "dst_entropy": 0.406,
+      "geo_consistency": 0.937,
+      "label": 1,
+      "mitigation_action": "Blackholing ciblé + reroutage N4 vers UPF de secours",
+      "sdn_rule": "OpenFlow: drop(src_flow) + install alt-path(UPF-backup)",
+      "target_plane": "Plan de données (N4/N3)",
+      "isolation_note": "UPF principal désengorgé, bascule transparente pour les sessions saines",
+      "response_ms": 105.6,
+      "legit_traffic_preserved_pct": 93.9,
+      "local_explanation": {
+        "bytes_total": 0.0532,
+        "n4_session_ops": 0.0499,
+        "retransmit_ratio": 0.0436
+      }
+    },
+    {
+      "attack_type": "asymmetric_ddos",
+      "nf_source": "AMF",
+      "edge_node": "gNB-Tunis-04",
+      "ensemble_score": 0.5804,
+      "bytes_total": 373329.0,
+      "flow_duration_s": 1.99,
+      "dst_entropy": 0.402,
+      "geo_consistency": 0.965,
+      "label": 1,
+      "mitigation_action": "Blackholing ciblé + reroutage N4 vers UPF de secours",
+      "sdn_rule": "OpenFlow: drop(src_flow) + install alt-path(UPF-backup)",
+      "target_plane": "Plan de données (N4/N3)",
+      "isolation_note": "UPF principal désengorgé, bascule transparente pour les sessions saines",
+      "response_ms": 107.6,
+      "legit_traffic_preserved_pct": 91.2,
+      "local_explanation": {
+        "bytes_total": 0.0769,
+        "retransmit_ratio": 0.0482,
+        "n4_session_ops": 0.0406
+      }
+    },
+    {
+      "attack_type": "asymmetric_ddos",
+      "nf_source": "UPF",
+      "edge_node": "gNB-Tunis-01",
+      "ensemble_score": 0.5777,
+      "bytes_total": 224306.9,
+      "flow_duration_s": 2.54,
+      "dst_entropy": 0.446,
+      "geo_consistency": 0.902,
+      "label": 1,
+      "mitigation_action": "Blackholing ciblé + reroutage N4 vers UPF de secours",
+      "sdn_rule": "OpenFlow: drop(src_flow) + install alt-path(UPF-backup)",
+      "target_plane": "Plan de données (N4/N3)",
+      "isolation_note": "UPF principal désengorgé, bascule transparente pour les sessions saines",
+      "response_ms": 117.6,
+      "legit_traffic_preserved_pct": 92.2,
+      "local_explanation": {
+        "bytes_total": 0.052,
+        "retransmit_ratio": 0.0453,
+        "n4_session_ops": 0.037
+      }
+    },
+    {
+      "attack_type": "asymmetric_ddos",
+      "nf_source": "NEF",
+      "edge_node": "UPF-Edge-Nord",
+      "ensemble_score": 0.5775,
+      "bytes_total": 228361.3,
+      "flow_duration_s": 0.54,
+      "dst_entropy": 0.427,
+      "geo_consistency": 0.968,
+      "label": 1,
+      "mitigation_action": "Blackholing ciblé + reroutage N4 vers UPF de secours",
+      "sdn_rule": "OpenFlow: drop(src_flow) + install alt-path(UPF-backup)",
+      "target_plane": "Plan de données (N4/N3)",
+      "isolation_note": "UPF principal désengorgé, bascule transparente pour les sessions saines",
+      "response_ms": 102.2,
+      "legit_traffic_preserved_pct": 89.1,
+      "local_explanation": {
+        "bytes_total": 0.0531,
+        "retransmit_ratio": 0.0391,
+        "n4_session_ops": 0.0389
+      }
+    },
+    {
+      "attack_type": "asymmetric_ddos",
+      "nf_source": "NEF",
+      "edge_node": "gNB-Tunis-01",
+      "ensemble_score": 0.5738,
+      "bytes_total": 220909.7,
+      "flow_duration_s": 1.69,
+      "dst_entropy": 0.189,
+      "geo_consistency": 0.996,
+      "label": 1,
+      "mitigation_action": "Blackholing ciblé + reroutage N4 vers UPF de secours",
+      "sdn_rule": "OpenFlow: drop(src_flow) + install alt-path(UPF-backup)",
+      "target_plane": "Plan de données (N4/N3)",
+      "isolation_note": "UPF principal désengorgé, bascule transparente pour les sessions saines",
+      "response_ms": 111.9,
+      "legit_traffic_preserved_pct": 91.9,
+      "local_explanation": {
+        "bytes_total": 0.0541,
+        "n4_session_ops": 0.0431,
+        "retransmit_ratio": 0.0333
+      }
+    },
+    {
+      "attack_type": "asymmetric_ddos",
+      "nf_source": "NRF",
+      "edge_node": "gNB-Sousse-01",
+      "ensemble_score": 0.5736,
+      "bytes_total": 252800.4,
+      "flow_duration_s": 9.34,
+      "dst_entropy": 0.287,
+      "geo_consistency": 0.931,
+      "label": 1,
+      "mitigation_action": "Blackholing ciblé + reroutage N4 vers UPF de secours",
+      "sdn_rule": "OpenFlow: drop(src_flow) + install alt-path(UPF-backup)",
+      "target_plane": "Plan de données (N4/N3)",
+      "isolation_note": "UPF principal désengorgé, bascule transparente pour les sessions saines",
+      "response_ms": 83.1,
+      "legit_traffic_preserved_pct": 89.3,
+      "local_explanation": {
+        "bytes_total": 0.059,
+        "n4_session_ops": 0.0504,
+        "retransmit_ratio": 0.0312
+      }
+    },
+    {
+      "attack_type": "asymmetric_ddos",
+      "nf_source": "NRF",
+      "edge_node": "UPF-Edge-Sud",
+      "ensemble_score": 0.5727,
+      "bytes_total": 258299.1,
+      "flow_duration_s": 0.06,
+      "dst_entropy": 0.454,
+      "geo_consistency": 0.927,
+      "label": 1,
+      "mitigation_action": "Blackholing ciblé + reroutage N4 vers UPF de secours",
+      "sdn_rule": "OpenFlow: drop(src_flow) + install alt-path(UPF-backup)",
+      "target_plane": "Plan de données (N4/N3)",
+      "isolation_note": "UPF principal désengorgé, bascule transparente pour les sessions saines",
+      "response_ms": 104.7,
+      "legit_traffic_preserved_pct": 91.7,
+      "local_explanation": {
+        "bytes_total": 0.0574,
+        "retransmit_ratio": 0.0475,
+        "n4_session_ops": 0.0412
+      }
+    },
+    {
+      "attack_type": "slow_exfiltration",
+      "nf_source": "NEF",
+      "edge_node": "UPF-Edge-Sud",
+      "ensemble_score": 0.5727,
+      "bytes_total": 914.2,
+      "flow_duration_s": 133.84,
+      "dst_entropy": 0.835,
+      "geo_consistency": 0.844,
+      "label": 1,
+      "mitigation_action": "Limitation de bande passante sortante + alerte SOC niveau 2",
+      "sdn_rule": "OpenFlow: meter_band(dst_entropy>0.8) = 64kbps",
+      "target_plane": "Plan de données (N6 - sortie data network)",
+      "isolation_note": "Flux bridé, session maintenue pour investigation",
+      "response_ms": 418.9,
+      "legit_traffic_preserved_pct": 95.0,
+      "local_explanation": {
+        "flow_duration_s": 0.0941,
+        "inter_arrival_ms": 0.0741,
+        "dst_entropy": 0.0381
+      }
+    },
+    {
+      "attack_type": "asymmetric_ddos",
+      "nf_source": "UPF",
+      "edge_node": "gNB-Sfax-02",
+      "ensemble_score": 0.5673,
+      "bytes_total": 215622.5,
+      "flow_duration_s": 2.26,
+      "dst_entropy": 0.258,
+      "geo_consistency": 0.983,
+      "label": 1,
+      "mitigation_action": "Blackholing ciblé + reroutage N4 vers UPF de secours",
+      "sdn_rule": "OpenFlow: drop(src_flow) + install alt-path(UPF-backup)",
+      "target_plane": "Plan de données (N4/N3)",
+      "isolation_note": "UPF principal désengorgé, bascule transparente pour les sessions saines",
+      "response_ms": 87.1,
+      "legit_traffic_preserved_pct": 91.7,
+      "local_explanation": {
+        "bytes_total": 0.0591,
+        "n4_session_ops": 0.0483,
+        "retransmit_ratio": 0.0353
+      }
+    },
+    {
+      "attack_type": "asymmetric_ddos",
+      "nf_source": "NEF",
+      "edge_node": "gNB-Tunis-04",
+      "ensemble_score": 0.5648,
+      "bytes_total": 192912.4,
+      "flow_duration_s": 2.29,
+      "dst_entropy": 0.311,
+      "geo_consistency": 0.989,
+      "label": 1,
+      "mitigation_action": "Blackholing ciblé + reroutage N4 vers UPF de secours",
+      "sdn_rule": "OpenFlow: drop(src_flow) + install alt-path(UPF-backup)",
+      "target_plane": "Plan de données (N4/N3)",
+      "isolation_note": "UPF principal désengorgé, bascule transparente pour les sessions saines",
+      "response_ms": 67.8,
+      "legit_traffic_preserved_pct": 91.7,
+      "local_explanation": {
+        "n4_session_ops": 0.049,
+        "bytes_total": 0.045,
+        "retransmit_ratio": 0.0363
+      }
+    },
+    {
+      "attack_type": "slow_exfiltration",
+      "nf_source": "NRF",
+      "edge_node": "gNB-Sousse-01",
+      "ensemble_score": 0.5641,
+      "bytes_total": 1317.2,
+      "flow_duration_s": 114.33,
+      "dst_entropy": 0.767,
+      "geo_consistency": 0.781,
+      "label": 1,
+      "mitigation_action": "Limitation de bande passante sortante + alerte SOC niveau 2",
+      "sdn_rule": "OpenFlow: meter_band(dst_entropy>0.8) = 64kbps",
+      "target_plane": "Plan de données (N6 - sortie data network)",
+      "isolation_note": "Flux bridé, session maintenue pour investigation",
+      "response_ms": 413.1,
+      "legit_traffic_preserved_pct": 95.5,
+      "local_explanation": {
+        "flow_duration_s": 0.084,
+        "inter_arrival_ms": 0.0731,
+        "dst_entropy": 0.0342
+      }
+    },
+    {
+      "attack_type": "asymmetric_ddos",
+      "nf_source": "NEF",
+      "edge_node": "UPF-Edge-Nord",
+      "ensemble_score": 0.5637,
+      "bytes_total": 220448.1,
+      "flow_duration_s": 2.76,
+      "dst_entropy": 0.387,
+      "geo_consistency": 1.0,
+      "label": 1,
+      "mitigation_action": "Blackholing ciblé + reroutage N4 vers UPF de secours",
+      "sdn_rule": "OpenFlow: drop(src_flow) + install alt-path(UPF-backup)",
+      "target_plane": "Plan de données (N4/N3)",
+      "isolation_note": "UPF principal désengorgé, bascule transparente pour les sessions saines",
+      "response_ms": 67.6,
+      "legit_traffic_preserved_pct": 92.8,
+      "local_explanation": {
+        "bytes_total": 0.0613,
+        "n4_session_ops": 0.0394,
+        "retransmit_ratio": 0.0344
+      }
+    },
+    {
+      "attack_type": "asymmetric_ddos",
+      "nf_source": "UDM",
+      "edge_node": "gNB-Sfax-02",
+      "ensemble_score": 0.5617,
+      "bytes_total": 163000.8,
+      "flow_duration_s": 7.69,
+      "dst_entropy": 0.41,
+      "geo_consistency": 0.947,
+      "label": 1,
+      "mitigation_action": "Blackholing ciblé + reroutage N4 vers UPF de secours",
+      "sdn_rule": "OpenFlow: drop(src_flow) + install alt-path(UPF-backup)",
+      "target_plane": "Plan de données (N4/N3)",
+      "isolation_note": "UPF principal désengorgé, bascule transparente pour les sessions saines",
+      "response_ms": 81.8,
+      "legit_traffic_preserved_pct": 90.2,
+      "local_explanation": {
+        "n4_session_ops": 0.0468,
+        "bytes_total": 0.0447,
+        "retransmit_ratio": 0.0383
+      }
+    },
+    {
+      "attack_type": "asymmetric_ddos",
+      "nf_source": "AMF",
+      "edge_node": "UPF-Edge-Sud",
+      "ensemble_score": 0.5614,
+      "bytes_total": 161263.1,
+      "flow_duration_s": 12.88,
+      "dst_entropy": 0.213,
+      "geo_consistency": 0.994,
+      "label": 1,
+      "mitigation_action": "Blackholing ciblé + reroutage N4 vers UPF de secours",
+      "sdn_rule": "OpenFlow: drop(src_flow) + install alt-path(UPF-backup)",
+      "target_plane": "Plan de données (N4/N3)",
+      "isolation_note": "UPF principal désengorgé, bascule transparente pour les sessions saines",
+      "response_ms": 107.0,
+      "legit_traffic_preserved_pct": 92.1,
+      "local_explanation": {
+        "retransmit_ratio": 0.0382,
+        "bytes_total": 0.033,
+        "n4_session_ops": 0.0274
+      }
+    },
+    {
+      "attack_type": "asymmetric_ddos",
+      "nf_source": "AUSF",
+      "edge_node": "gNB-Tunis-04",
+      "ensemble_score": 0.5599,
+      "bytes_total": 201870.0,
+      "flow_duration_s": 3.49,
+      "dst_entropy": 0.279,
+      "geo_consistency": 0.925,
+      "label": 1,
+      "mitigation_action": "Blackholing ciblé + reroutage N4 vers UPF de secours",
+      "sdn_rule": "OpenFlow: drop(src_flow) + install alt-path(UPF-backup)",
+      "target_plane": "Plan de données (N4/N3)",
+      "isolation_note": "UPF principal désengorgé, bascule transparente pour les sessions saines",
+      "response_ms": 108.1,
+      "legit_traffic_preserved_pct": 92.5,
+      "local_explanation": {
+        "n4_session_ops": 0.0517,
+        "bytes_total": 0.0513,
+        "retransmit_ratio": 0.0338
+      }
+    },
+    {
+      "attack_type": "slow_exfiltration",
+      "nf_source": "PCF",
+      "edge_node": "gNB-Tunis-01",
+      "ensemble_score": 0.5593,
+      "bytes_total": 825.7,
+      "flow_duration_s": 150.41,
+      "dst_entropy": 0.831,
+      "geo_consistency": 0.865,
+      "label": 1,
+      "mitigation_action": "Limitation de bande passante sortante + alerte SOC niveau 2",
+      "sdn_rule": "OpenFlow: meter_band(dst_entropy>0.8) = 64kbps",
+      "target_plane": "Plan de données (N6 - sortie data network)",
+      "isolation_note": "Flux bridé, session maintenue pour investigation",
+      "response_ms": 411.3,
+      "legit_traffic_preserved_pct": 96.5,
+      "local_explanation": {
+        "flow_duration_s": 0.0945,
+        "inter_arrival_ms": 0.064,
+        "dst_entropy": 0.0419
+      }
+    },
+    {
+      "attack_type": "asymmetric_ddos",
+      "nf_source": "NRF",
+      "edge_node": "gNB-Tunis-01",
+      "ensemble_score": 0.559,
+      "bytes_total": 235975.3,
+      "flow_duration_s": 4.61,
+      "dst_entropy": 0.305,
+      "geo_consistency": 0.919,
+      "label": 1,
+      "mitigation_action": "Blackholing ciblé + reroutage N4 vers UPF de secours",
+      "sdn_rule": "OpenFlow: drop(src_flow) + install alt-path(UPF-backup)",
+      "target_plane": "Plan de données (N4/N3)",
+      "isolation_note": "UPF principal désengorgé, bascule transparente pour les sessions saines",
+      "response_ms": 89.3,
+      "legit_traffic_preserved_pct": 93.2,
+      "local_explanation": {
+        "bytes_total": 0.0534,
+        "retransmit_ratio": 0.0429,
+        "n4_session_ops": 0.0401
+      }
+    },
+    {
+      "attack_type": "asymmetric_ddos",
+      "nf_source": "UPF",
+      "edge_node": "gNB-Tunis-04",
+      "ensemble_score": 0.5587,
+      "bytes_total": 266541.9,
+      "flow_duration_s": 1.18,
+      "dst_entropy": 0.382,
+      "geo_consistency": 0.921,
+      "label": 1,
+      "mitigation_action": "Blackholing ciblé + reroutage N4 vers UPF de secours",
+      "sdn_rule": "OpenFlow: drop(src_flow) + install alt-path(UPF-backup)",
+      "target_plane": "Plan de données (N4/N3)",
+      "isolation_note": "UPF principal désengorgé, bascule transparente pour les sessions saines",
+      "response_ms": 103.4,
+      "legit_traffic_preserved_pct": 90.4,
+      "local_explanation": {
+        "bytes_total": 0.056,
+        "retransmit_ratio": 0.0409,
+        "n4_session_ops": 0.0364
+      }
+    },
+    {
+      "attack_type": "asymmetric_ddos",
+      "nf_source": "AMF",
+      "edge_node": "gNB-Sfax-02",
+      "ensemble_score": 0.5575,
+      "bytes_total": 194273.6,
+      "flow_duration_s": 11.95,
+      "dst_entropy": 0.27,
+      "geo_consistency": 0.964,
+      "label": 1,
+      "mitigation_action": "Blackholing ciblé + reroutage N4 vers UPF de secours",
+      "sdn_rule": "OpenFlow: drop(src_flow) + install alt-path(UPF-backup)",
+      "target_plane": "Plan de données (N4/N3)",
+      "isolation_note": "UPF principal désengorgé, bascule transparente pour les sessions saines",
+      "response_ms": 89.8,
+      "legit_traffic_preserved_pct": 90.7,
+      "local_explanation": {
+        "bytes_total": 0.0447,
+        "retransmit_ratio": 0.0431,
+        "n4_session_ops": 0.0289
+      }
+    },
+    {
+      "attack_type": "asymmetric_ddos",
+      "nf_source": "SMF",
+      "edge_node": "gNB-Tunis-04",
+      "ensemble_score": 0.5568,
+      "bytes_total": 198525.2,
+      "flow_duration_s": 1.07,
+      "dst_entropy": 0.416,
+      "geo_consistency": 0.969,
+      "label": 1,
+      "mitigation_action": "Blackholing ciblé + reroutage N4 vers UPF de secours",
+      "sdn_rule": "OpenFlow: drop(src_flow) + install alt-path(UPF-backup)",
+      "target_plane": "Plan de données (N4/N3)",
+      "isolation_note": "UPF principal désengorgé, bascule transparente pour les sessions saines",
+      "response_ms": 88.3,
+      "legit_traffic_preserved_pct": 91.3,
+      "local_explanation": {
+        "n4_session_ops": 0.0576,
+        "bytes_total": 0.0572,
+        "retransmit_ratio": 0.0439
+      }
+    },
+    {
+      "attack_type": "asymmetric_ddos",
+      "nf_source": "SMF",
+      "edge_node": "gNB-Sfax-02",
+      "ensemble_score": 0.5568,
+      "bytes_total": 186149.6,
+      "flow_duration_s": 5.39,
+      "dst_entropy": 0.421,
+      "geo_consistency": 0.9,
+      "label": 1,
+      "mitigation_action": "Blackholing ciblé + reroutage N4 vers UPF de secours",
+      "sdn_rule": "OpenFlow: drop(src_flow) + install alt-path(UPF-backup)",
+      "target_plane": "Plan de données (N4/N3)",
+      "isolation_note": "UPF principal désengorgé, bascule transparente pour les sessions saines",
+      "response_ms": 85.8,
+      "legit_traffic_preserved_pct": 91.0,
+      "local_explanation": {
+        "retransmit_ratio": 0.0538,
+        "bytes_total": 0.0475,
+        "n4_session_ops": 0.0427
+      }
+    }
+  ],
+  "edge_node_status": [
+    {
+      "node": "gNB-Tunis-01",
+      "flows": 1729,
+      "anomalies": 182,
+      "avg_latency_ms": 17.96
+    },
+    {
+      "node": "gNB-Tunis-04",
+      "flows": 1642,
+      "anomalies": 160,
+      "avg_latency_ms": 17.22
+    },
+    {
+      "node": "gNB-Sfax-02",
+      "flows": 1645,
+      "anomalies": 169,
+      "avg_latency_ms": 17.74
+    },
+    {
+      "node": "gNB-Sousse-01",
+      "flows": 1680,
+      "anomalies": 156,
+      "avg_latency_ms": 17.73
+    },
+    {
+      "node": "UPF-Edge-Nord",
+      "flows": 1637,
+      "anomalies": 178,
+      "avg_latency_ms": 17.54
+    },
+    {
+      "node": "UPF-Edge-Sud",
+      "flows": 1667,
+      "anomalies": 155,
+      "avg_latency_ms": 16.8
+    }
+  ],
+  "mitigation_summary": {
+    "total_actions": 1000,
+    "avg_response_ms": 262.0,
+    "avg_legit_preserved_pct": 94.6,
+    "false_positive_manual_review": 9,
+    "by_action": [
+      {
+        "attack_type": "asymmetric_ddos",
+        "count": 250,
+        "avg_response_ms": 95.2,
+        "avg_legit_preserved": 90.9
+      },
+      {
+        "attack_type": "lateral_movement",
+        "count": 241,
+        "avg_response_ms": 326.1,
+        "avg_legit_preserved": 96.0
+      },
+      {
+        "attack_type": "normal",
+        "count": 9,
+        "avg_response_ms": 536.7,
+        "avg_legit_preserved": 95.3
+      },
+      {
+        "attack_type": "signaling_storm",
+        "count": 250,
+        "avg_response_ms": 185.0,
+        "avg_legit_preserved": 96.0
+      },
+      {
+        "attack_type": "slow_exfiltration",
+        "count": 250,
+        "avg_response_ms": 433.9,
+        "avg_legit_preserved": 95.8
+      }
+    ]
+  },
+  "mitigation_playbook": {
+    "signaling_storm": {
+      "action": "Rate-limiting N2/N1 par gNB source",
+      "sdn_rule": "OpenFlow: throttle(NGAP) @ gNB source, seuil=20 msg/s",
+      "target_plane": "Plan de contrôle (N2)",
+      "isolation": "Aucune coupure UE légitime — seuls les excès de seuil sont lissés",
+      "base_response_ms": 180
+    },
+    "asymmetric_ddos": {
+      "action": "Blackholing ciblé + reroutage N4 vers UPF de secours",
+      "sdn_rule": "OpenFlow: drop(src_flow) + install alt-path(UPF-backup)",
+      "target_plane": "Plan de données (N4/N3)",
+      "isolation": "UPF principal désengorgé, bascule transparente pour les sessions saines",
+      "base_response_ms": 95
+    },
+    "lateral_movement": {
+      "action": "Quarantaine micro-segmentée de la NF suspecte",
+      "sdn_rule": "SDN: quarantine_vlan(NF) + revoke temporaire jeton OAuth2 SBI",
+      "target_plane": "Cœur de réseau virtualisé (SBI)",
+      "isolation": "NF isolée du bus de service, autres NF non affectées",
+      "base_response_ms": 310
+    },
+    "slow_exfiltration": {
+      "action": "Limitation de bande passante sortante + alerte SOC niveau 2",
+      "sdn_rule": "OpenFlow: meter_band(dst_entropy>0.8) = 64kbps",
+      "target_plane": "Plan de données (N6 - sortie data network)",
+      "isolation": "Flux bridé, session maintenue pour investigation",
+      "base_response_ms": 420
+    }
+  },
+  "federated_learning": {
+    "algorithm": "FedAvg (McMahan et al., 2017) — moyenne pondérée des poids par nb d'échantillons locaux",
+    "rounds": 15,
+    "local_epochs_per_round": 3,
+    "history": [
+      {
+        "round": 1,
+        "global_val_loss": 1.02853,
+        "global_val_auc": 1.0,
+        "local_losses": {
+          "gNB-Tunis-01": 0.24546,
+          "gNB-Tunis-04": 0.23712,
+          "gNB-Sfax-02": 0.23569,
+          "gNB-Sousse-01": 0.23159,
+          "UPF-Edge-Nord": 0.23851,
+          "UPF-Edge-Sud": 0.24211
+        }
+      },
+      {
+        "round": 2,
+        "global_val_loss": 1.00874,
+        "global_val_auc": 1.0,
+        "local_losses": {
+          "gNB-Tunis-01": 0.23392,
+          "gNB-Tunis-04": 0.22713,
+          "gNB-Sfax-02": 0.2251,
+          "gNB-Sousse-01": 0.22112,
+          "UPF-Edge-Nord": 0.22799,
+          "UPF-Edge-Sud": 0.2309
+        }
+      },
+      {
+        "round": 3,
+        "global_val_loss": 0.98095,
+        "global_val_auc": 1.0,
+        "local_losses": {
+          "gNB-Tunis-01": 0.21575,
+          "gNB-Tunis-04": 0.21162,
+          "gNB-Sfax-02": 0.20921,
+          "gNB-Sousse-01": 0.20524,
+          "UPF-Edge-Nord": 0.21291,
+          "UPF-Edge-Sud": 0.21363
+        }
+      },
+      {
+        "round": 4,
+        "global_val_loss": 0.94712,
+        "global_val_auc": 1.0,
+        "local_losses": {
+          "gNB-Tunis-01": 0.19205,
+          "gNB-Tunis-04": 0.19006,
+          "gNB-Sfax-02": 0.18759,
+          "gNB-Sousse-01": 0.18444,
+          "UPF-Edge-Nord": 0.19177,
+          "UPF-Edge-Sud": 0.19114
+        }
+      },
+      {
+        "round": 5,
+        "global_val_loss": 0.90665,
+        "global_val_auc": 1.0,
+        "local_losses": {
+          "gNB-Tunis-01": 0.16806,
+          "gNB-Tunis-04": 0.16705,
+          "gNB-Sfax-02": 0.16454,
+          "gNB-Sousse-01": 0.16207,
+          "UPF-Edge-Nord": 0.16872,
+          "UPF-Edge-Sud": 0.1679
+        }
+      },
+      {
+        "round": 6,
+        "global_val_loss": 0.86909,
+        "global_val_auc": 1.0,
+        "local_losses": {
+          "gNB-Tunis-01": 0.1458,
+          "gNB-Tunis-04": 0.14606,
+          "gNB-Sfax-02": 0.14324,
+          "gNB-Sousse-01": 0.1422,
+          "UPF-Edge-Nord": 0.14707,
+          "UPF-Edge-Sud": 0.14737
+        }
+      },
+      {
+        "round": 7,
+        "global_val_loss": 0.85035,
+        "global_val_auc": 1.0,
+        "local_losses": {
+          "gNB-Tunis-01": 0.12652,
+          "gNB-Tunis-04": 0.12823,
+          "gNB-Sfax-02": 0.12521,
+          "gNB-Sousse-01": 0.12478,
+          "UPF-Edge-Nord": 0.12887,
+          "UPF-Edge-Sud": 0.13005
+        }
+      },
+      {
+        "round": 8,
+        "global_val_loss": 0.84704,
+        "global_val_auc": 1.0,
+        "local_losses": {
+          "gNB-Tunis-01": 0.11375,
+          "gNB-Tunis-04": 0.11525,
+          "gNB-Sfax-02": 0.11258,
+          "gNB-Sousse-01": 0.11214,
+          "UPF-Edge-Nord": 0.11556,
+          "UPF-Edge-Sud": 0.1172
+        }
+      },
+      {
+        "round": 9,
+        "global_val_loss": 0.84987,
+        "global_val_auc": 1.0,
+        "local_losses": {
+          "gNB-Tunis-01": 0.10619,
+          "gNB-Tunis-04": 0.10748,
+          "gNB-Sfax-02": 0.10493,
+          "gNB-Sousse-01": 0.10478,
+          "UPF-Edge-Nord": 0.10801,
+          "UPF-Edge-Sud": 0.10976
+        }
+      },
+      {
+        "round": 10,
+        "global_val_loss": 0.84898,
+        "global_val_auc": 1.0,
+        "local_losses": {
+          "gNB-Tunis-01": 0.10134,
+          "gNB-Tunis-04": 0.10279,
+          "gNB-Sfax-02": 0.10041,
+          "gNB-Sousse-01": 0.10036,
+          "UPF-Edge-Nord": 0.10329,
+          "UPF-Edge-Sud": 0.10528
+        }
+      },
+      {
+        "round": 11,
+        "global_val_loss": 0.84522,
+        "global_val_auc": 1.0,
+        "local_losses": {
+          "gNB-Tunis-01": 0.09846,
+          "gNB-Tunis-04": 0.09969,
+          "gNB-Sfax-02": 0.0974,
+          "gNB-Sousse-01": 0.09747,
+          "UPF-Edge-Nord": 0.10002,
+          "UPF-Edge-Sud": 0.10241
+        }
+      },
+      {
+        "round": 12,
+        "global_val_loss": 0.84007,
+        "global_val_auc": 1.0,
+        "local_losses": {
+          "gNB-Tunis-01": 0.09679,
+          "gNB-Tunis-04": 0.09759,
+          "gNB-Sfax-02": 0.09525,
+          "gNB-Sousse-01": 0.0954,
+          "UPF-Edge-Nord": 0.09774,
+          "UPF-Edge-Sud": 0.10033
+        }
+      },
+      {
+        "round": 13,
+        "global_val_loss": 0.8355,
+        "global_val_auc": 1.0,
+        "local_losses": {
+          "gNB-Tunis-01": 0.09465,
+          "gNB-Tunis-04": 0.09581,
+          "gNB-Sfax-02": 0.09362,
+          "gNB-Sousse-01": 0.09371,
+          "UPF-Edge-Nord": 0.09612,
+          "UPF-Edge-Sud": 0.09889
+        }
+      },
+      {
+        "round": 14,
+        "global_val_loss": 0.83139,
+        "global_val_auc": 1.0,
+        "local_losses": {
+          "gNB-Tunis-01": 0.09306,
+          "gNB-Tunis-04": 0.09454,
+          "gNB-Sfax-02": 0.09234,
+          "gNB-Sousse-01": 0.09254,
+          "UPF-Edge-Nord": 0.09482,
+          "UPF-Edge-Sud": 0.09769
+        }
+      },
+      {
+        "round": 15,
+        "global_val_loss": 0.82861,
+        "global_val_auc": 1.0,
+        "local_losses": {
+          "gNB-Tunis-01": 0.09223,
+          "gNB-Tunis-04": 0.0935,
+          "gNB-Sfax-02": 0.09134,
+          "gNB-Sousse-01": 0.0915,
+          "UPF-Edge-Nord": 0.09373,
+          "UPF-Edge-Sud": 0.09678
+        }
+      }
+    ],
+    "node_stats": {
+      "gNB-Tunis-01": {
+        "samples": 1546,
+        "final_local_loss": 0.09223,
+        "initial_local_loss": 0.24546
+      },
+      "gNB-Tunis-04": {
+        "samples": 1482,
+        "final_local_loss": 0.0935,
+        "initial_local_loss": 0.23712
+      },
+      "gNB-Sfax-02": {
+        "samples": 1475,
+        "final_local_loss": 0.09134,
+        "initial_local_loss": 0.23569
+      },
+      "gNB-Sousse-01": {
+        "samples": 1523,
+        "final_local_loss": 0.0915,
+        "initial_local_loss": 0.23159
+      },
+      "UPF-Edge-Nord": {
+        "samples": 1461,
+        "final_local_loss": 0.09373,
+        "initial_local_loss": 0.23851
+      },
+      "UPF-Edge-Sud": {
+        "samples": 1513,
+        "final_local_loss": 0.09678,
+        "initial_local_loss": 0.24211
+      }
+    },
+    "final_global_auc": 1.0,
+    "initial_global_auc": 1.0
+  },
+  "concept_drift": {
+    "description": "7 jours simulés avec saisonnalité horaire (heures de pointe) et dérive progressive de charge (+3%/jour sur la signalisation N2)",
+    "note": "l'AUC reste élevée car les attaques restent statistiquement très séparables du bruit ; c'est le taux de faux positifs à seuil fixe qui révèle la dérive du trafic normal",
+    "static_model_no_retrain": [
+      {
+        "day": 0,
+        "auc": 1.0,
+        "flows": 1484,
+        "false_positive_rate_pct": 4.64
+      },
+      {
+        "day": 1,
+        "auc": 1.0,
+        "flows": 1484,
+        "false_positive_rate_pct": 4.29
+      },
+      {
+        "day": 2,
+        "auc": 0.9999,
+        "flows": 1484,
+        "false_positive_rate_pct": 4.14
+      },
+      {
+        "day": 3,
+        "auc": 1.0,
+        "flows": 1484,
+        "false_positive_rate_pct": 4.0
+      },
+      {
+        "day": 4,
+        "auc": 0.9998,
+        "flows": 1484,
+        "false_positive_rate_pct": 5.64
+      },
+      {
+        "day": 5,
+        "auc": 1.0,
+        "flows": 1484,
+        "false_positive_rate_pct": 4.21
+      },
+      {
+        "day": 6,
+        "auc": 0.9996,
+        "flows": 1484,
+        "false_positive_rate_pct": 5.36
+      }
+    ],
+    "daily_retrained_model": [
+      {
+        "day": 0,
+        "auc": 1.0,
+        "flows": 1484
+      },
+      {
+        "day": 1,
+        "auc": 1.0,
+        "flows": 1484
+      },
+      {
+        "day": 2,
+        "auc": 1.0,
+        "flows": 1484
+      },
+      {
+        "day": 3,
+        "auc": 0.9999,
+        "flows": 1484
+      },
+      {
+        "day": 4,
+        "auc": 0.9999,
+        "flows": 1484
+      },
+      {
+        "day": 5,
+        "auc": 1.0,
+        "flows": 1484
+      },
+      {
+        "day": 6,
+        "auc": 0.9998,
+        "flows": 1484
+      }
+    ]
+  },
+  "explainability": {
+    "method": "Approximation Monte-Carlo des valeurs de Shapley (coalitions aléatoires, 40 permutations/instance) — implémentation propre, pas la librairie shap (indisponible hors-ligne)",
+    "sample_explanations": [
+      {
+        "attack_type": "asymmetric_ddos",
+        "edge_node": "UPF-Edge-Nord",
+        "top_features": {
+          "bytes_total": 0.1019,
+          "n4_session_ops": 0.0884,
+          "retransmit_ratio": 0.0754,
+          "pkt_size_bytes": 0.0422
+        }
+      },
+      {
+        "attack_type": "asymmetric_ddos",
+        "edge_node": "UPF-Edge-Sud",
+        "top_features": {
+          "bytes_total": 0.0973,
+          "retransmit_ratio": 0.0751,
+          "n4_session_ops": 0.0746,
+          "pkt_size_bytes": 0.0354
+        }
+      },
+      {
+        "attack_type": "slow_exfiltration",
+        "edge_node": "gNB-Sousse-01",
+        "top_features": {
+          "flow_duration_s": 0.1166,
+          "inter_arrival_ms": 0.0684,
+          "dst_entropy": 0.0566,
+          "geo_consistency": 0.0458
+        }
+      },
+      {
+        "attack_type": "asymmetric_ddos",
+        "edge_node": "gNB-Tunis-04",
+        "top_features": {
+          "retransmit_ratio": 0.1032,
+          "bytes_total": 0.096,
+          "n4_session_ops": 0.0593,
+          "pkt_size_bytes": 0.0406
+        }
+      },
+      {
+        "attack_type": "slow_exfiltration",
+        "edge_node": "gNB-Tunis-04",
+        "top_features": {
+          "flow_duration_s": 0.1163,
+          "inter_arrival_ms": 0.082,
+          "dst_entropy": 0.0485,
+          "geo_consistency": 0.0351
+        }
+      }
+    ]
+  },
+  "adversarial_robustness": {
+    "method": "Perturbation des features les plus discriminantes (top-4 par importance), bornées à des valeurs physiquement plausibles pour le protocole",
+    "perturbed_features": [
+      "geo_consistency",
+      "n2_signaling_rate",
+      "retransmit_ratio",
+      "dst_entropy"
+    ],
+    "results": [
+      {
+        "perturbation_budget_pct": 0,
+        "detection_rate_pct": 99.1,
+        "evasion_success_pct": 0.9
+      },
+      {
+        "perturbation_budget_pct": 15,
+        "detection_rate_pct": 96.2,
+        "evasion_success_pct": 3.8
+      },
+      {
+        "perturbation_budget_pct": 30,
+        "detection_rate_pct": 88.1,
+        "evasion_success_pct": 11.9
+      },
+      {
+        "perturbation_budget_pct": 50,
+        "detection_rate_pct": 78.3,
+        "evasion_success_pct": 21.7
+      }
+    ]
+  },
+  "byzantine_robustness": {
+    "malicious_node": "UPF-Edge-Sud",
+    "attack_type": "Scaling attack (poids ×-8) simulant un nœud Edge compromis",
+    "fedavg_naive": [
+      {
+        "round": 1,
+        "val_loss": 1.02776
+      },
+      {
+        "round": 2,
+        "val_loss": 1.02928
+      },
+      {
+        "round": 3,
+        "val_loss": 1.02884
+      },
+      {
+        "round": 4,
+        "val_loss": 1.02925
+      },
+      {
+        "round": 5,
+        "val_loss": 1.02911
+      },
+      {
+        "round": 6,
+        "val_loss": 1.0292
+      },
+      {
+        "round": 7,
+        "val_loss": 1.02927
+      },
+      {
+        "round": 8,
+        "val_loss": 1.02931
+      },
+      {
+        "round": 9,
+        "val_loss": 1.02925
+      },
+      {
+        "round": 10,
+        "val_loss": 1.02956
+      }
+    ],
+    "krum": [
+      {
+        "round": 1,
+        "val_loss": 1.06217
+      },
+      {
+        "round": 2,
+        "val_loss": 1.04318
+      },
+      {
+        "round": 3,
+        "val_loss": 1.0069
+      },
+      {
+        "round": 4,
+        "val_loss": 0.97633
+      },
+      {
+        "round": 5,
+        "val_loss": 0.95557
+      },
+      {
+        "round": 6,
+        "val_loss": 0.93468
+      },
+      {
+        "round": 7,
+        "val_loss": 0.90957
+      },
+      {
+        "round": 8,
+        "val_loss": 0.88504
+      },
+      {
+        "round": 9,
+        "val_loss": 0.86806
+      },
+      {
+        "round": 10,
+        "val_loss": 0.85796
+      }
+    ],
+    "trimmed_mean": [
+      {
+        "round": 1,
+        "val_loss": 1.06038
+      },
+      {
+        "round": 2,
+        "val_loss": 1.03937
+      },
+      {
+        "round": 3,
+        "val_loss": 1.00285
+      },
+      {
+        "round": 4,
+        "val_loss": 0.9745
+      },
+      {
+        "round": 5,
+        "val_loss": 0.95412
+      },
+      {
+        "round": 6,
+        "val_loss": 0.93312
+      },
+      {
+        "round": 7,
+        "val_loss": 0.90928
+      },
+      {
+        "round": 8,
+        "val_loss": 0.88507
+      },
+      {
+        "round": 9,
+        "val_loss": 0.86819
+      },
+      {
+        "round": 10,
+        "val_loss": 0.85788
+      }
+    ]
+  },
+  "differential_privacy": {
+    "mechanism": "Bruit gaussien sur les mises à jour locales après clipping L2 — calibration simplifiée à but illustratif (pas de comptabilité formelle du budget epsilon multi-rounds)",
+    "experiments": {
+      "no_dp": {
+        "sigma": 0.0,
+        "history": [
+          {
+            "round": 1,
+            "val_loss": 1.01155,
+            "val_auc": 1.0
+          },
+          {
+            "round": 2,
+            "val_loss": 0.99765,
+            "val_auc": 1.0
+          },
+          {
+            "round": 3,
+            "val_loss": 0.96517,
+            "val_auc": 1.0
+          },
+          {
+            "round": 4,
+            "val_loss": 0.94571,
+            "val_auc": 1.0
+          },
+          {
+            "round": 5,
+            "val_loss": 0.93359,
+            "val_auc": 1.0
+          },
+          {
+            "round": 6,
+            "val_loss": 0.90902,
+            "val_auc": 1.0
+          },
+          {
+            "round": 7,
+            "val_loss": 0.883,
+            "val_auc": 1.0
+          },
+          {
+            "round": 8,
+            "val_loss": 0.86428,
+            "val_auc": 1.0
+          },
+          {
+            "round": 9,
+            "val_loss": 0.85491,
+            "val_auc": 0.9999
+          },
+          {
+            "round": 10,
+            "val_loss": 0.84883,
+            "val_auc": 0.9999
+          }
+        ]
+      },
+      "epsilon_5.0": {
+        "sigma": 0.0056,
+        "history": [
+          {
+            "round": 1,
+            "val_loss": 1.0262,
+            "val_auc": 1.0
+          },
+          {
+            "round": 2,
+            "val_loss": 1.03823,
+            "val_auc": 1.0
+          },
+          {
+            "round": 3,
+            "val_loss": 1.04069,
+            "val_auc": 1.0
+          },
+          {
+            "round": 4,
+            "val_loss": 1.03989,
+            "val_auc": 1.0
+          },
+          {
+            "round": 5,
+            "val_loss": 1.0385,
+            "val_auc": 1.0
+          },
+          {
+            "round": 6,
+            "val_loss": 1.03607,
+            "val_auc": 1.0
+          },
+          {
+            "round": 7,
+            "val_loss": 1.02999,
+            "val_auc": 1.0
+          },
+          {
+            "round": 8,
+            "val_loss": 1.02053,
+            "val_auc": 1.0
+          },
+          {
+            "round": 9,
+            "val_loss": 1.007,
+            "val_auc": 1.0
+          },
+          {
+            "round": 10,
+            "val_loss": 0.99486,
+            "val_auc": 1.0
+          }
+        ]
+      },
+      "epsilon_1.0": {
+        "sigma": 0.028,
+        "history": [
+          {
+            "round": 1,
+            "val_loss": 1.02597,
+            "val_auc": 1.0
+          },
+          {
+            "round": 2,
+            "val_loss": 1.03925,
+            "val_auc": 1.0
+          },
+          {
+            "round": 3,
+            "val_loss": 1.03844,
+            "val_auc": 1.0
+          },
+          {
+            "round": 4,
+            "val_loss": 1.0405,
+            "val_auc": 1.0
+          },
+          {
+            "round": 5,
+            "val_loss": 1.03992,
+            "val_auc": 1.0
+          },
+          {
+            "round": 6,
+            "val_loss": 1.03743,
+            "val_auc": 1.0
+          },
+          {
+            "round": 7,
+            "val_loss": 1.02971,
+            "val_auc": 1.0
+          },
+          {
+            "round": 8,
+            "val_loss": 1.02108,
+            "val_auc": 1.0
+          },
+          {
+            "round": 9,
+            "val_loss": 1.00729,
+            "val_auc": 1.0
+          },
+          {
+            "round": 10,
+            "val_loss": 0.99817,
+            "val_auc": 1.0
+          }
+        ]
+      },
+      "epsilon_0.3": {
+        "sigma": 0.09,
+        "history": [
+          {
+            "round": 1,
+            "val_loss": 1.0288,
+            "val_auc": 1.0
+          },
+          {
+            "round": 2,
+            "val_loss": 1.04444,
+            "val_auc": 1.0
+          },
+          {
+            "round": 3,
+            "val_loss": 1.0442,
+            "val_auc": 1.0
+          },
+          {
+            "round": 4,
+            "val_loss": 1.04637,
+            "val_auc": 1.0
+          },
+          {
+            "round": 5,
+            "val_loss": 1.0477,
+            "val_auc": 1.0
+          },
+          {
+            "round": 6,
+            "val_loss": 1.04216,
+            "val_auc": 1.0
+          },
+          {
+            "round": 7,
+            "val_loss": 1.0454,
+            "val_auc": 1.0
+          },
+          {
+            "round": 8,
+            "val_loss": 1.04538,
+            "val_auc": 1.0
+          },
+          {
+            "round": 9,
+            "val_loss": 1.04735,
+            "val_auc": 1.0
+          },
+          {
+            "round": 10,
+            "val_loss": 1.04537,
+            "val_auc": 1.0
+          }
+        ]
+      }
+    },
+    "tradeoff_note": "epsilon plus petit = plus de bruit injecté = meilleure confidentialité mais convergence plus lente / perte finale plus élevée"
+  },
+  "temporal_lstm": {
+    "description": "Séquences de 8 flux consécutifs ; le pattern d'exfiltration lente n'est détectable QUE sur la séquence complète (chaque flux isolé semble quasi-normal)",
+    "sequence_length": 8,
+    "train_size": 900,
+    "test_size": 300,
+    "loss_curve": [
+      {
+        "epoch": 0,
+        "loss": 0.68508
+      },
+      {
+        "epoch": 10,
+        "loss": 0.59196
+      },
+      {
+        "epoch": 20,
+        "loss": 0.531
+      },
+      {
+        "epoch": 30,
+        "loss": 0.47916
+      },
+      {
+        "epoch": 40,
+        "loss": 0.42621
+      },
+      {
+        "epoch": 50,
+        "loss": 0.36922
+      },
+      {
+        "epoch": 60,
+        "loss": 0.31016
+      },
+      {
+        "epoch": 70,
+        "loss": 0.2537
+      },
+      {
+        "epoch": 80,
+        "loss": 0.20431
+      },
+      {
+        "epoch": 90,
+        "loss": 0.1641
+      },
+      {
+        "epoch": 100,
+        "loss": 0.13281
+      },
+      {
+        "epoch": 110,
+        "loss": 0.10893
+      }
+    ],
+    "lstm_metrics": {
+      "model": "LSTM (patterns temporels)",
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "auc": 1.0,
+      "confusion_matrix": [
+        [
+          229,
+          0
+        ],
+        [
+          0,
+          71
+        ]
+      ]
+    },
+    "non_temporal_baseline_metrics": {
+      "model": "Isolation Forest (dernier flux seul, sans mémoire temporelle)",
+      "precision": 1.0,
+      "recall": 0.0141,
+      "f1": 0.0278,
+      "auc": 0.507,
+      "confusion_matrix": [
+        [
+          229,
+          0
+        ],
+        [
+          70,
+          1
+        ]
+      ]
+    }
+  }
+}
+</script>
+
+<script>
+const DATA = JSON.parse(document.getElementById('data-json').textContent);
+
+// ---- Clock ----
+function tick(){
+  document.getElementById('clock').textContent = new Date().toLocaleTimeString('fr-FR');
+}
+tick(); setInterval(tick, 1000);
+
+// ---- KPIs ----
+const ds = DATA.dataset_summary;
+const ensembleMetrics = DATA.model_metrics.find(m=>m.model==="Ensemble (IF+AE)");
+document.getElementById('k-total').textContent = ds.total_flows.toLocaleString('fr-FR');
+document.getElementById('k-attacks').textContent = ds.attack_flows.toLocaleString('fr-FR');
+document.getElementById('k-attack-rate').textContent = (100*ds.attack_flows/ds.total_flows).toFixed(1)+"% du trafic total";
+document.getElementById('k-precision').textContent = (ensembleMetrics.precision*100).toFixed(1)+"%";
+document.getElementById('k-auc').textContent = ensembleMetrics.auc.toFixed(3);
+const avgLatency = DATA.edge_node_status.reduce((a,n)=>a+n.avg_latency_ms,0)/DATA.edge_node_status.length;
+document.getElementById('k-latency').textContent = avgLatency.toFixed(1)+" ms";
+
+// ---- Radar topology ----
+const svgNS = "http://www.w3.org/2000/svg";
+const radar = document.getElementById('radar');
+const cx=230, cy=230, R=190;
+function sevColor(rate){
+  if(rate > 0.11) return "#d81324";
+  if(rate > 0.08) return "#c98a1a";
+  return "#1c8a5a";
+}
+// rings
+[60,110,160,190].forEach(r=>{
+  const c = document.createElementNS(svgNS,"circle");
+  c.setAttribute("cx",cx); c.setAttribute("cy",cy); c.setAttribute("r",r);
+  c.setAttribute("fill","none"); c.setAttribute("stroke","#e4e1db"); c.setAttribute("stroke-width","1");
+  radar.appendChild(c);
+});
+// sweep
+const sweep = document.createElementNS(svgNS,"line");
+sweep.setAttribute("x1",cx); sweep.setAttribute("y1",cy);
+sweep.setAttribute("x2",cx); sweep.setAttribute("y2",cy-R);
+sweep.setAttribute("stroke","#d81324"); sweep.setAttribute("stroke-width","1.4"); sweep.setAttribute("opacity","0.35");
+sweep.style.transformOrigin = cx+"px "+cy+"px";
+radar.appendChild(sweep);
+let ang=0;
+function animateSweep(){ ang=(ang+1.1)%360; sweep.setAttribute("transform","rotate("+ang+" "+cx+" "+cy+")"); requestAnimationFrame(animateSweep); }
+animateSweep();
+
+// core hub
+const hub = document.createElementNS(svgNS,"circle");
+hub.setAttribute("cx",cx); hub.setAttribute("cy",cy); hub.setAttribute("r",14);
+hub.setAttribute("fill","#161513");
+radar.appendChild(hub);
+const hubLabel = document.createElementNS(svgNS,"text");
+hubLabel.setAttribute("x",cx); hubLabel.setAttribute("y",cy+34); hubLabel.setAttribute("text-anchor","middle");
+hubLabel.setAttribute("class","node-label"); hubLabel.textContent="5GC CORE";
+radar.appendChild(hubLabel);
+
+const nodes = DATA.edge_node_status;
+nodes.forEach((n,i)=>{
+  const theta = (i/nodes.length)*2*Math.PI - Math.PI/2;
+  const rate = n.anomalies/n.flows;
+  const rr = 55 + Math.min(60, (n.flows/60));
+  const nx = cx + Math.cos(theta)*135;
+  const ny = cy + Math.sin(theta)*135;
+  const col = sevColor(rate);
+
+  const spoke = document.createElementNS(svgNS,"line");
+  spoke.setAttribute("x1",cx); spoke.setAttribute("y1",cy); spoke.setAttribute("x2",nx); spoke.setAttribute("y2",ny);
+  spoke.setAttribute("stroke","#e4e1db"); spoke.setAttribute("stroke-width","1");
+  radar.appendChild(spoke);
+
+  if(rate>0.11){
+    const pulse = document.createElementNS(svgNS,"circle");
+    pulse.setAttribute("cx",nx); pulse.setAttribute("cy",ny); pulse.setAttribute("r",10);
+    pulse.setAttribute("fill","none"); pulse.setAttribute("stroke",col); pulse.setAttribute("stroke-width","2");
+    pulse.innerHTML = '<animate attributeName="r" from="10" to="26" dur="1.6s" repeatCount="indefinite"/><animate attributeName="opacity" from="0.8" to="0" dur="1.6s" repeatCount="indefinite"/>';
+    radar.appendChild(pulse);
+  }
+
+  const dot = document.createElementNS(svgNS,"circle");
+  dot.setAttribute("cx",nx); dot.setAttribute("cy",ny); dot.setAttribute("r",10);
+  dot.setAttribute("fill",col); dot.setAttribute("stroke","#fff"); dot.setAttribute("stroke-width","2");
+  radar.appendChild(dot);
+
+  const label = document.createElementNS(svgNS,"text");
+  label.setAttribute("x",nx); label.setAttribute("y", ny + (Math.sin(theta)>0? 22 : -16));
+  label.setAttribute("text-anchor","middle"); label.setAttribute("class","node-label");
+  label.textContent = n.node;
+  radar.appendChild(label);
+
+  const sub = document.createElementNS(svgNS,"text");
+  sub.setAttribute("x",nx); sub.setAttribute("y", ny + (Math.sin(theta)>0? 34 : -4));
+  sub.setAttribute("text-anchor","middle"); sub.setAttribute("class","node-label");
+  sub.setAttribute("fill","#8c8983");
+  sub.textContent = n.anomalies+"/"+n.flows+" · "+n.avg_latency_ms+"ms";
+  radar.appendChild(sub);
+});
+
+// ---- Alerts feed ----
+const typeLabels = {
+  signaling_storm:"Signaling Storm", asymmetric_ddos:"DDoS Asymétrique",
+  lateral_movement:"Mouvement Latéral", slow_exfiltration:"Exfiltration Lente"
+};
+const typeColor = {
+  signaling_storm:"#d81324", asymmetric_ddos:"#8c0a14",
+  lateral_movement:"#c98a1a", slow_exfiltration:"#a8171f"
+};
+let activeFilter = "all";
+const filtersEl = document.getElementById('filters');
+const types = ["all", ...Object.keys(typeLabels)];
+types.forEach(t=>{
+  const chip = document.createElement('div');
+  chip.className = "chip" + (t==="all"?" active":"");
+  chip.textContent = t==="all" ? "Toutes" : typeLabels[t];
+  chip.onclick = ()=>{ activeFilter=t; [...filtersEl.children].forEach(c=>c.classList.remove('active')); chip.classList.add('active'); renderAlerts(); };
+  filtersEl.appendChild(chip);
+});
+
+function renderAlerts(){
+  const listEl = document.getElementById('alerts');
+  listEl.innerHTML = "";
+  const items = DATA.top_incidents.filter(inc => activeFilter==="all" || inc.attack_type===activeFilter);
+  document.getElementById('alert-count').textContent = items.length + " incidents · triés par score";
+  items.forEach((inc,idx)=>{
+    const row = document.createElement('div');
+    row.className = "alert-row";
+    const sevCol = inc.ensemble_score > 0.85 ? "#d81324" : inc.ensemble_score > 0.6 ? "#c98a1a" : "#8c8983";
+    row.innerHTML = `
+      <div class="severity-bar" style="background:${sevCol}"></div>
+      <div class="alert-main">
+        <div class="alert-type">${typeLabels[inc.attack_type]}</div>
+        <div class="alert-meta">${inc.nf_source} → ${inc.edge_node}</div>
+      </div>
+      <div class="alert-score">${inc.ensemble_score.toFixed(3)}</div>
+    `;
+    row.onclick = ()=>{
+      [...listEl.children].forEach(r=>r.classList.remove('active'));
+      row.classList.add('active');
+      renderIncidentDetail(inc);
+    };
+    listEl.appendChild(row);
+  });
+}
+renderAlerts();
+
+function renderIncidentDetail(inc){
+  document.getElementById('detail-title').textContent = typeLabels[inc.attack_type] + " — " + inc.edge_node;
+  const el = document.getElementById('incident-detail');
+  el.innerHTML = `
+    <div class="feat-bar" style="grid-template-columns:130px 1fr;">
+      <div class="feat-name">NF source</div><div class="mono" style="font-size:12px;">${inc.nf_source}</div>
+    </div>
+    <div class="feat-bar" style="grid-template-columns:130px 1fr;">
+      <div class="feat-name">Nœud Edge</div><div class="mono" style="font-size:12px;">${inc.edge_node}</div>
+    </div>
+    <div class="feat-bar" style="grid-template-columns:130px 1fr;">
+      <div class="feat-name">Score ensemble</div><div class="mono" style="font-size:12px; color:var(--red); font-weight:700;">${inc.ensemble_score.toFixed(4)}</div>
+    </div>
+    <div class="feat-bar" style="grid-template-columns:130px 1fr;">
+      <div class="feat-name">Volume</div><div class="mono" style="font-size:12px;">${Math.round(inc.bytes_total).toLocaleString('fr-FR')} o · ${inc.flow_duration_s}s</div>
+    </div>
+    <hr style="border:none; border-top:1px solid var(--line); margin:14px 0;">
+    <div class="eyebrow" style="margin-bottom:8px;">Action SDN appliquée</div>
+    <div style="font-size:13px; font-weight:600; margin-bottom:6px;">${inc.mitigation_action || '—'}</div>
+    <div class="mono" style="font-size:11px; color:var(--ink-soft); background:var(--paper); padding:8px 10px; border:1px solid var(--line); margin-bottom:10px;">${inc.sdn_rule || '—'}</div>
+    <div class="feat-bar" style="grid-template-columns:130px 1fr;">
+      <div class="feat-name">Plan visé</div><div style="font-size:12px;">${inc.target_plane || '—'}</div>
+    </div>
+    <div class="feat-bar" style="grid-template-columns:130px 1fr;">
+      <div class="feat-name">Temps de réponse</div><div class="mono" style="font-size:12px; font-weight:700;">${inc.response_ms || '—'} ms</div>
+    </div>
+    <div class="feat-bar" style="grid-template-columns:130px 1fr;">
+      <div class="feat-name">Trafic légitime préservé</div><div class="mono" style="font-size:12px; color:var(--green); font-weight:700;">${inc.legit_traffic_preserved_pct || '—'}%</div>
+    </div>
+    <div style="font-size:11.5px; color:var(--ink-soft); margin-top:10px; line-height:1.5;">${inc.isolation_note || ''}</div>
+  `;
+}
+
+// ---- Traffic chart ----
+(function(){
+  const svg = document.getElementById('traffic-chart');
+  const W=700,H=180,padL=34,padR=10,padT=10,padB=22;
+  const hourly = DATA.hourly;
+  const maxFlow = Math.max(...hourly.map(h=>h.flows));
+  const maxScore = Math.max(...hourly.map(h=>h.avg_anomaly_score));
+  const bw = (W-padL-padR)/hourly.length;
+
+  hourly.forEach((h,i)=>{
+    const x = padL + i*bw + bw*0.15;
+    const bh = (h.flows/maxFlow) * (H-padT-padB);
+    const y = H-padB-bh;
+    const rect = document.createElementNS(svgNS,"rect");
+    rect.setAttribute("x",x); rect.setAttribute("y",y);
+    rect.setAttribute("width",bw*0.7); rect.setAttribute("height",bh);
+    rect.setAttribute("fill","#f1e2e2");
+    svg.appendChild(rect);
+  });
+
+  let path = "M ";
+  hourly.forEach((h,i)=>{
+    const x = padL + i*bw + bw*0.5;
+    const y = H-padB - (h.avg_anomaly_score/maxScore)*(H-padT-padB)*0.85;
+    path += (i===0?"":"L ") + x + " " + y + " ";
+  });
+  const pathEl = document.createElementNS(svgNS,"path");
+  pathEl.setAttribute("d",path); pathEl.setAttribute("fill","none");
+  pathEl.setAttribute("stroke","#d81324"); pathEl.setAttribute("stroke-width","2");
+  svg.appendChild(pathEl);
+
+  hourly.forEach((h,i)=>{
+    if(i%3!==0) return;
+    const x = padL + i*bw + bw*0.5;
+    const t = document.createElementNS(svgNS,"text");
+    t.setAttribute("x",x); t.setAttribute("y",H-6); t.setAttribute("text-anchor","middle");
+    t.setAttribute("class","node-label"); t.setAttribute("fill","#8c8983");
+    t.textContent = h.hour+"h";
+    svg.appendChild(t);
+  });
+
+  const axisLabel = document.createElementNS(svgNS,"text");
+  axisLabel.setAttribute("x",4); axisLabel.setAttribute("y",14);
+  axisLabel.setAttribute("class","node-label"); axisLabel.setAttribute("fill","#8c8983");
+  axisLabel.textContent = "flux/h";
+  svg.appendChild(axisLabel);
+})();
+
+// ---- Model metrics tabs ----
+const mtabsEl = document.getElementById('mtabs');
+DATA.model_metrics.forEach((m,i)=>{
+  const tab = document.createElement('div');
+  tab.className = "mtab" + (m.model==="Ensemble (IF+AE)" ? " active":"");
+  tab.textContent = m.model.replace(" (IF+AE)","");
+  tab.onclick = ()=>{ [...mtabsEl.children].forEach(c=>c.classList.remove('active')); tab.classList.add('active'); renderModel(m); };
+  mtabsEl.appendChild(tab);
+  if(m.model==="Ensemble (IF+AE)") renderModel(m);
+});
+
+function renderModel(m){
+  const mm = document.getElementById('mmetrics');
+  mm.innerHTML = `
+    <div class="metric-cell"><div class="v">${(m.precision*100).toFixed(1)}%</div><div class="l">Précision</div></div>
+    <div class="metric-cell"><div class="v">${(m.recall*100).toFixed(1)}%</div><div class="l">Rappel</div></div>
+    <div class="metric-cell"><div class="v">${(m.f1*100).toFixed(1)}%</div><div class="l">F1‑score</div></div>
+    <div class="metric-cell"><div class="v">${m.auc.toFixed(3)}</div><div class="l">AUC</div></div>
+  `;
+  const cm = m.confusion_matrix;
+  const cmEl = document.getElementById('cm');
+  cmEl.innerHTML = `
+    <div class="cm-cell head"></div><div class="cm-cell head">Prédit normal</div><div class="cm-cell head">Prédit attaque</div>
+    <div class="cm-cell head">Réel normal</div><div class="cm-cell">${cm[0][0]}</div><div class="cm-cell">${cm[0][1]}</div>
+    <div class="cm-cell head">Réel attaque</div><div class="cm-cell">${cm[1][0]}</div><div class="cm-cell hit">${cm[1][1]}</div>
+  `;
+}
+
+// ---- Feature importance ----
+(function(){
+  const el = document.getElementById('features');
+  const entries = Object.entries(DATA.feature_importance).slice(0,8);
+  const max = Math.max(...entries.map(e=>e[1]));
+  entries.forEach(([name,val])=>{
+    const row = document.createElement('div');
+    row.className = "feat-bar";
+    row.innerHTML = `
+      <div class="feat-name">${name}</div>
+      <div class="feat-track"><div class="feat-fill" style="width:${(val/max*100).toFixed(1)}%"></div></div>
+      <div class="feat-val">${val.toFixed(4)}</div>
+    `;
+    el.appendChild(row);
+  });
+})();
+
+// ---- Attack types breakdown ----
+(function(){
+  const el = document.getElementById('attack-types');
+  const total = Object.values(ds.attack_types).reduce((a,b)=>a+b,0);
+  Object.entries(ds.attack_types).forEach(([type,count])=>{
+    const pct = (count/total*100).toFixed(0);
+    const row = document.createElement('div');
+    row.className = "feat-bar";
+    row.innerHTML = `
+      <div class="feat-name" style="color:${typeColor[type]}">${typeLabels[type]}</div>
+      <div class="feat-track"><div class="feat-fill" style="width:${pct}%; background:${typeColor[type]}"></div></div>
+      <div class="feat-val">${count}</div>
+    `;
+    el.appendChild(row);
+  });
+})();
+
+// ---- SDN mitigation KPIs ----
+(function(){
+  const ms = DATA.mitigation_summary;
+  const el = document.getElementById('sdn-kpis');
+  const kpis = [
+    {label:"Actions SDN exécutées", value: ms.total_actions.toLocaleString('fr-FR'), sub:"depuis le début de la fenêtre 24h"},
+    {label:"Temps de réponse moyen", value: ms.avg_response_ms + " ms", sub:"détection → règle appliquée"},
+    {label:"Trafic légitime préservé", value: ms.avg_legit_preserved_pct + "%", sub:"aucune coupure de service globale"},
+    {label:"À revalider manuellement", value: ms.false_positive_manual_review, sub:"faux positifs mis en quarantaine légère"},
+  ];
+  kpis.forEach(k=>{
+    const div = document.createElement('div');
+    div.className = "kpi";
+    div.innerHTML = `<div class="kpi-label">${k.label}</div><div class="kpi-value red">${k.value}</div><div class="kpi-delta">${k.sub}</div>`;
+    el.appendChild(div);
+  });
+})();
+
+// ---- Playbook ----
+(function(){
+  const el = document.getElementById('playbook');
+  Object.entries(DATA.mitigation_playbook).forEach(([type,pb])=>{
+    const row = document.createElement('div');
+    row.style.cssText = "padding:12px 0; border-bottom:1px solid var(--line);";
+    row.innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:baseline; margin-bottom:4px;">
+        <div style="font-size:13px; font-weight:700; color:${typeColor[type]}">${typeLabels[type]}</div>
+        <div class="mono" style="font-size:10.5px; color:var(--ink-soft);">~${pb.base_response_ms}ms</div>
+      </div>
+      <div style="font-size:12px; margin-bottom:3px;">${pb.action}</div>
+      <div class="mono" style="font-size:10.5px; color:var(--ink-soft);">${pb.sdn_rule}</div>
+    `;
+    el.appendChild(row);
+  });
+})();
+
+// ---- Federated Learning — real FedAvg convergence ----
+(function(){
+  const fl = DATA.federated_learning;
+  document.getElementById('fed-note').textContent =
+    `${fl.algorithm} · ${fl.rounds} rounds × ${fl.local_epochs_per_round} epochs locales/round · AUC validation: ${fl.initial_global_auc.toFixed(3)} → ${fl.final_global_auc.toFixed(3)}`;
+
+  // chart
+  const svg = document.getElementById('fed-chart');
+  const W=620,H=200,padL=42,padR=14,padT=14,padB=26;
+  const hist = fl.history;
+  const losses = hist.map(h=>h.global_val_loss);
+  const minL = Math.min(...losses), maxL = Math.max(...losses);
+  const xFor = i => padL + (i/(hist.length-1))*(W-padL-padR);
+  const yFor = v => H-padB - ((v-minL)/(maxL-minL || 1))*(H-padT-padB);
+
+  // gridlines + y labels
+  [0,0.5,1].forEach(t=>{
+    const v = minL + t*(maxL-minL);
+    const y = yFor(v);
+    const line = document.createElementNS(svgNS,"line");
+    line.setAttribute("x1",padL); line.setAttribute("x2",W-padR); line.setAttribute("y1",y); line.setAttribute("y2",y);
+    line.setAttribute("stroke","#e4e1db"); line.setAttribute("stroke-width","1");
+    svg.appendChild(line);
+    const lbl = document.createElementNS(svgNS,"text");
+    lbl.setAttribute("x",padL-6); lbl.setAttribute("y",y+3); lbl.setAttribute("text-anchor","end");
+    lbl.setAttribute("class","node-label"); lbl.setAttribute("fill","#8c8983");
+    lbl.textContent = v.toFixed(2);
+    svg.appendChild(lbl);
+  });
+
+  let path = "M ";
+  hist.forEach((h,i)=>{ path += (i===0?"":"L ") + xFor(i) + " " + yFor(h.global_val_loss) + " "; });
+  const pathEl = document.createElementNS(svgNS,"path");
+  pathEl.setAttribute("d",path); pathEl.setAttribute("fill","none");
+  pathEl.setAttribute("stroke","#d81324"); pathEl.setAttribute("stroke-width","2.4");
+  svg.appendChild(pathEl);
+
+  hist.forEach((h,i)=>{
+    const c = document.createElementNS(svgNS,"circle");
+    c.setAttribute("cx",xFor(i)); c.setAttribute("cy",yFor(h.global_val_loss)); c.setAttribute("r","3");
+    c.setAttribute("fill","#d81324");
+    svg.appendChild(c);
+    if(i%2===0 || i===hist.length-1){
+      const t = document.createElementNS(svgNS,"text");
+      t.setAttribute("x",xFor(i)); t.setAttribute("y",H-8); t.setAttribute("text-anchor","middle");
+      t.setAttribute("class","node-label"); t.setAttribute("fill","#8c8983");
+      t.textContent = "R"+h.round;
+      svg.appendChild(t);
+    }
+  });
+
+  const axisLabel = document.createElementNS(svgNS,"text");
+  axisLabel.setAttribute("x",padL); axisLabel.setAttribute("y",12);
+  axisLabel.setAttribute("class","node-label"); axisLabel.setAttribute("fill","#8c8983");
+  axisLabel.textContent = "perte de reconstruction (MSE, validation serveur)";
+  svg.appendChild(axisLabel);
+
+  // per-node contribution detail
+  const detailEl = document.getElementById('fed-nodes-detail');
+  Object.entries(fl.node_stats).forEach(([node,st])=>{
+    const drop = ((st.initial_local_loss - st.final_local_loss)/st.initial_local_loss*100).toFixed(0);
+    const row = document.createElement('div');
+    row.className = "feat-bar";
+    row.style.gridTemplateColumns = "120px 1fr 50px";
+    row.innerHTML = `
+      <div class="feat-name">${node}</div>
+      <div class="feat-track"><div class="feat-fill" style="width:${drop}%; background:#1c8a5a"></div></div>
+      <div class="feat-val">-${drop}%</div>
+    `;
+    detailEl.appendChild(row);
+  });
+})();
+
+// ---- Federated learning strip ----
+(function(){
+  const el = document.getElementById('fedstrip');
+  const fl = DATA.federated_learning;
+  Object.entries(fl.node_stats).forEach(([node,st])=>{
+    const div = document.createElement('div');
+    div.className = "fed-node";
+    div.innerHTML = `
+      <div class="fed-node-name">${node}</div>
+      <div class="fed-node-row"><span>Échantillons locaux</span><b>${st.samples.toLocaleString('fr-FR')}</b></div>
+      <div class="fed-node-row"><span>Perte initiale</span><b>${st.initial_local_loss}</b></div>
+      <div class="fed-node-row"><span>Perte finale</span><b>${st.final_local_loss}</b></div>
+      <div class="fed-node-row"><span>Données brutes</span><b>0 exportée</b></div>
+      <div class="fed-bar-track"><div class="fed-bar-fill" style="width:${Math.min(100,(st.initial_local_loss-st.final_local_loss)/st.initial_local_loss*100*1.6)}%"></div></div>
+    `;
+    el.appendChild(div);
+  });
+})();
+// ---- LSTM vs baseline non-temporelle ----
+(function(){
+  const tl = DATA.temporal_lstm;
+  const el = document.getElementById('lstm-compare');
+  const rows = [
+    {name:"LSTM (mémoire temporelle)", m: tl.lstm_metrics, col:"#d81324"},
+    {name:"Isolation Forest (dernier flux seul)", m: tl.non_temporal_baseline_metrics, col:"#8c8983"},
+  ];
+  rows.forEach(r=>{
+    const div = document.createElement('div');
+    div.style.cssText = "padding:10px 0; border-bottom:1px solid var(--line);";
+    div.innerHTML = `
+      <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
+        <span style="font-size:12.5px; font-weight:600; color:${r.col}">${r.name}</span>
+        <span class="mono" style="font-size:12px; font-weight:700;">AUC ${r.m.auc.toFixed(3)}</span>
+      </div>
+      <div style="font-size:11px; color:var(--ink-soft);" class="mono">précision ${(r.m.precision*100).toFixed(1)}% · rappel ${(r.m.recall*100).toFixed(1)}% · F1 ${(r.m.f1*100).toFixed(1)}%</div>
+    `;
+    el.appendChild(div);
+  });
+
+  const svg = document.getElementById('lstm-loss');
+  const W=500,H=130,padL=34,padR=10,padT=10,padB=20;
+  const hist = tl.loss_curve;
+  const maxL = Math.max(...hist.map(h=>h.loss)), minL = Math.min(...hist.map(h=>h.loss));
+  const xFor = i => padL + (i/(hist.length-1))*(W-padL-padR);
+  const yFor = v => H-padB - ((v-minL)/(maxL-minL||1))*(H-padT-padB);
+  let path="M "; hist.forEach((h,i)=>{ path += (i===0?"":"L ")+xFor(i)+" "+yFor(h.loss)+" "; });
+  const p = document.createElementNS(svgNS,"path");
+  p.setAttribute("d",path); p.setAttribute("fill","none"); p.setAttribute("stroke","#d81324"); p.setAttribute("stroke-width","2");
+  svg.appendChild(p);
+  const lbl = document.createElementNS(svgNS,"text");
+  lbl.setAttribute("x",padL); lbl.setAttribute("y",12); lbl.setAttribute("class","node-label"); lbl.setAttribute("fill","#8c8983");
+  lbl.textContent = "perte d'entraînement LSTM (BCE) par epoch";
+  svg.appendChild(lbl);
+})();
+
+// ---- Evasion chart ----
+(function(){
+  const ar = DATA.adversarial_robustness;
+  const svg = document.getElementById('evasion-chart');
+  const W=500,H=160,padL=40,padR=14,padT=16,padB=28;
+  const data = ar.results;
+  const bw = (W-padL-padR)/data.length;
+  data.forEach((d,i)=>{
+    const x = padL + i*bw + bw*0.2;
+    const barW = bw*0.6;
+    const hDet = (d.detection_rate_pct/100)*(H-padT-padB);
+    const hEva = (d.evasion_success_pct/100)*(H-padT-padB);
+    const rDet = document.createElementNS(svgNS,"rect");
+    rDet.setAttribute("x",x); rDet.setAttribute("y",H-padB-hDet); rDet.setAttribute("width",barW*0.55); rDet.setAttribute("height",hDet);
+    rDet.setAttribute("fill","#1c8a5a"); svg.appendChild(rDet);
+    const rEva = document.createElementNS(svgNS,"rect");
+    rEva.setAttribute("x",x+barW*0.6); rEva.setAttribute("y",H-padB-hEva); rEva.setAttribute("width",barW*0.4); rEva.setAttribute("height",hEva);
+    rEva.setAttribute("fill","#d81324"); svg.appendChild(rEva);
+    const t = document.createElementNS(svgNS,"text");
+    t.setAttribute("x",x+barW*0.4); t.setAttribute("y",H-10); t.setAttribute("text-anchor","middle");
+    t.setAttribute("class","node-label"); t.setAttribute("fill","#8c8983");
+    t.textContent = d.perturbation_budget_pct+"% perturb.";
+    svg.appendChild(t);
+  });
+  const legend = document.createElementNS(svgNS,"text");
+  legend.setAttribute("x",padL); legend.setAttribute("y",12); legend.setAttribute("class","node-label"); legend.setAttribute("fill","#8c8983");
+  legend.textContent = "vert = détecté · rouge = évadé";
+  svg.appendChild(legend);
+  document.getElementById('evasion-note').textContent =
+    `Features perturbées : ${ar.perturbed_features.join(', ')}`;
+})();
+
+// ---- Baseline signature IDS comparison ----
+(function(){
+  const el = document.getElementById('baseline-compare');
+  const sig = DATA.model_metrics.find(m=>m.model.includes("signatures"));
+  const ens = DATA.model_metrics.find(m=>m.model==="Ensemble (IF+AE)");
+  [{name:"IDS à signatures (statique)", m:sig, col:"#8c8983"},
+   {name:"Ensemble ML (Isolation Forest + AE)", m:ens, col:"#d81324"}].forEach(r=>{
+    const div = document.createElement('div');
+    div.style.cssText = "padding:10px 0; border-bottom:1px solid var(--line);";
+    div.innerHTML = `
+      <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
+        <span style="font-size:12.5px; font-weight:600; color:${r.col}">${r.name}</span>
+      </div>
+      <div class="feat-track" style="margin-bottom:4px;"><div class="feat-fill" style="width:${r.m.recall*100}%; background:${r.col}"></div></div>
+      <div style="font-size:11px; color:var(--ink-soft);" class="mono">rappel ${(r.m.recall*100).toFixed(1)}% · précision ${(r.m.precision*100).toFixed(1)}% · F1 ${(r.m.f1*100).toFixed(1)}%</div>
+    `;
+    el.appendChild(div);
+  });
+  const note = document.createElement('div');
+  note.style.cssText = "font-size:11.5px; color:var(--ink-soft); margin-top:8px; line-height:1.5;";
+  note.textContent = `L'IDS à signatures manque ${sig.confusion_matrix[1][0]} attaques (règles statiques, zero‑day invisibles) là où le ML n'en manque que ${ens.confusion_matrix[1][0]}.`;
+  el.appendChild(note);
+})();
+
+// ---- Byzantine robustness chart ----
+(function(){
+  const br = DATA.byzantine_robustness;
+  const svg = document.getElementById('byz-chart');
+  const W=460,H=160,padL=38,padR=10,padT=14,padB=24;
+  const series = [
+    {data: br.fedavg_naive, col:"#8c8983"},
+    {data: br.krum, col:"#c98a1a"},
+    {data: br.trimmed_mean, col:"#1c8a5a"},
+  ];
+  const allLoss = series.flatMap(s=>s.data.map(d=>d.val_loss));
+  const maxL = Math.max(...allLoss), minL = Math.min(...allLoss);
+  const N = series[0].data.length;
+  const xFor = i => padL + (i/(N-1))*(W-padL-padR);
+  const yFor = v => H-padB - ((v-minL)/(maxL-minL||1))*(H-padT-padB);
+  series.forEach(s=>{
+    let path="M "; s.data.forEach((d,i)=>{ path += (i===0?"":"L ")+xFor(i)+" "+yFor(d.val_loss)+" "; });
+    const p = document.createElementNS(svgNS,"path");
+    p.setAttribute("d",path); p.setAttribute("fill","none"); p.setAttribute("stroke",s.col); p.setAttribute("stroke-width","2");
+    svg.appendChild(p);
+  });
+  const lbl = document.createElementNS(svgNS,"text");
+  lbl.setAttribute("x",padL); lbl.setAttribute("y",12); lbl.setAttribute("class","node-label"); lbl.setAttribute("fill","#8c8983");
+  lbl.textContent = `nœud compromis : ${br.malicious_node} · ${br.attack_type}`;
+  svg.appendChild(lbl);
+})();
+
+// ---- Differential privacy comparison ----
+(function(){
+  const dp = DATA.differential_privacy.experiments;
+  const el = document.getElementById('dp-compare');
+  const order = ["no_dp","epsilon_5.0","epsilon_1.0","epsilon_0.3"];
+  const labels = {"no_dp":"Sans DP","epsilon_5.0":"ε = 5 (faible protection)","epsilon_1.0":"ε = 1","epsilon_0.3":"ε = 0.3 (forte protection)"};
+  const maxLoss = Math.max(...order.map(k=>dp[k].history[dp[k].history.length-1].val_loss));
+  order.forEach(k=>{
+    const last = dp[k].history[dp[k].history.length-1];
+    const row = document.createElement('div');
+    row.className = "feat-bar";
+    row.style.gridTemplateColumns = "150px 1fr 60px";
+    row.innerHTML = `
+      <div class="feat-name">${labels[k]}</div>
+      <div class="feat-track"><div class="feat-fill" style="width:${(last.val_loss/maxLoss*100).toFixed(0)}%"></div></div>
+      <div class="feat-val">${last.val_loss.toFixed(3)}</div>
+    `;
+    el.appendChild(row);
+  });
+})();
+
+// ---- Concept drift chart ----
+(function(){
+  const cd = DATA.concept_drift;
+  const svg = document.getElementById('drift-chart');
+  const W=460,H=160,padL=38,padR=10,padT=14,padB=24;
+  const data = cd.static_model_no_retrain;
+  const maxFp = Math.max(...data.map(d=>d.false_positive_rate_pct), 1);
+  const xFor = i => padL + (i/(data.length-1))*(W-padL-padR);
+  const yFor = v => H-padB - (v/maxFp)*(H-padT-padB);
+  let path="M "; data.forEach((d,i)=>{ path += (i===0?"":"L ")+xFor(i)+" "+yFor(d.false_positive_rate_pct)+" "; });
+  const p = document.createElementNS(svgNS,"path");
+  p.setAttribute("d",path); p.setAttribute("fill","none"); p.setAttribute("stroke","#d81324"); p.setAttribute("stroke-width","2");
+  svg.appendChild(p);
+  data.forEach((d,i)=>{
+    const c = document.createElementNS(svgNS,"circle");
+    c.setAttribute("cx",xFor(i)); c.setAttribute("cy",yFor(d.false_positive_rate_pct)); c.setAttribute("r","3"); c.setAttribute("fill","#d81324");
+    svg.appendChild(c);
+    const t = document.createElementNS(svgNS,"text");
+    t.setAttribute("x",xFor(i)); t.setAttribute("y",H-8); t.setAttribute("text-anchor","middle");
+    t.setAttribute("class","node-label"); t.setAttribute("fill","#8c8983");
+    t.textContent = "J"+d.day;
+    svg.appendChild(t);
+  });
+  const lbl = document.createElementNS(svgNS,"text");
+  lbl.setAttribute("x",padL); lbl.setAttribute("y",12); lbl.setAttribute("class","node-label"); lbl.setAttribute("fill","#8c8983");
+  lbl.textContent = "% faux positifs (seuil fixé au jour 0, modèle non ré-entraîné)";
+  svg.appendChild(lbl);
+  document.getElementById('drift-note').textContent = cd.note;
+})();
+</script>
+</body>
+</html>
