@@ -1,2 +1,2 @@
 #!/bin/sh
-cd "$(dirname "$0")" && python3 app.py
+cd "$(dirname "$0")" && python3 backend/app.py
